@@ -159,6 +159,23 @@
         .modal-btn { width: 100%; padding: 18px; text-align: center; font-size: 16px; font-weight: 600; color: var(--text-primary); cursor: pointer; border-bottom: 1px solid var(--border-color); }
         .modal-btn.danger { color: #ff3b30; }
         .modal-btn:last-child { border-bottom: none; }
+
+        /* Animations */
+        @keyframes cardIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+        .card { animation: cardIn .35s ease both; }
+        .card-body { display:grid; grid-template-rows: 0fr; opacity:0; transition: grid-template-rows .32s ease, opacity .25s ease, padding .32s ease; padding-top:0; padding-bottom:0; border-top:1px solid transparent; }
+        .card-body > * { overflow:hidden; min-height:0; }
+        .card.expanded .card-body { display:grid; grid-template-rows: 1fr; opacity:1; padding-top:12px; padding-bottom:16px; border-top-color: var(--border-color); }
+        .tab { transition: background .25s ease, color .25s ease; }
+        .var-chip, .btn-save, .btn-control, .photo-btn, .action-link-btn { transition: transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease; }
+        .var-chip:active, .btn-save:active, .btn-control:active, .photo-btn:active, .action-link-btn:active, .tab:active { transform: scale(.97); }
+        .card-header:active { opacity:.75; }
+        .card-header { transition: opacity .15s ease; }
+        @keyframes modalIn { from { opacity:0; transform: scale(.96) translateY(8px); } to { opacity:1; transform:none; } }
+        .modal-overlay[style*="flex"] .modal-content, .modal-overlay.open .modal-content { animation: modalIn .22s ease both; }
+        .modal-overlay { transition: opacity .2s ease; }
+        body, .card, .tabs, .tab, .var-chip, .input-wrapper, .btn-control, .theme-toggle { transition: background-color .3s ease, color .3s ease; }
+        @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
     </style>
 </head>
 <body>
@@ -411,7 +428,7 @@
                             <div class="weight-value">${esc(last?.weight || '--')}<span class="weight-unit">kg</span></div>
                         </div>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body"><div>
                         <div class="var-selector">
                             ${variations.map(v => `
                                 <div class="var-chip ${v === curVar ? 'active' : ''}" 
