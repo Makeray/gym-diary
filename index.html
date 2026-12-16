@@ -136,7 +136,6 @@
         .btn-control.btn-add-main span { display: inline; } 
         .btn-control:active { background: var(--surface-lighter); }
         
-        #importFile { display: none; }
 
         /* Стиль для поля заметок */
         #notes-area {
@@ -182,8 +181,6 @@
             <div id="app-content"></div>
             
             <div class="footer-controls">
-                <button class="btn-control" onclick="exportToFile()" title="Export"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
-                <button class="btn-control" onclick="document.getElementById('importFile').click()" title="Import"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></button>
                 <button class="btn-control btn-add-main" onclick="addExercise()">
                     <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>Add Exercise</span>
@@ -195,7 +192,6 @@
             <textarea id="notes-area" placeholder="Write your notes here..." oninput="saveNotes()"></textarea>
         </div>
 
-        <input type="file" id="importFile" accept=".json" onchange="importFromFile(event)">
     </div>
 
     <div class="modal-overlay" id="var-modal" onclick="closeModal()">
@@ -492,8 +488,6 @@
             localStorage.setItem('activeVars', JSON.stringify(activeVars)); markDirty();
             render(); 
         }
-        function exportToFile() { const d = { h: localStorage.getItem('gymHistory2'), w: localStorage.getItem('customWorkouts'), p: localStorage.getItem('exercisePhotos'), a: localStorage.getItem('activeVars'), n: localStorage.getItem('gymNotes') }; const blob = new Blob([JSON.stringify(d)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `gym_backup.json`; a.click(); }
-        function importFromFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); if (d.h) localStorage.setItem('gymHistory2', d.h); if (d.w) localStorage.setItem('customWorkouts', typeof d.w === 'string' ? d.w : JSON.stringify(d.w)); if (d.p) localStorage.setItem('exercisePhotos', d.p); if (d.a) localStorage.setItem('activeVars', d.a); if (d.n) { localStorage.setItem('gymNotes', d.n); document.getElementById('notes-area').value = d.n; } location.reload(); }; r.readAsText(f); }
         
 
         // --- Supabase sync ---
