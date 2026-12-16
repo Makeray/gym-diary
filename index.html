@@ -168,7 +168,7 @@
         <div class="header">
             <h1 id="main-title">Gym Diary</h1>
             <div class="header-actions">
-                <button class="theme-toggle" onclick="toggleNotes()" id="notes-btn"></button>
+                <button id="sync-btn" style="background:none;color:var(--text-secondary);cursor:pointer;font-size:12px;font-weight:600;padding:8px;"></button><span id="sync-status" style="font-size:11px;color:var(--text-muted);"></span><button class="theme-toggle" onclick="toggleNotes()" id="notes-btn"></button>
                 <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn"></button>
             </div>
         </div>
@@ -206,6 +206,7 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent('self.addEventListener("fetch", (e) => { e.respondWith(fetch(e.request)); }); self.addEventListener("install", (e) => { self.skipWaiting(); });'))
@@ -253,7 +254,7 @@
         }
 
         function saveNotes() {
-            localStorage.setItem('gymNotes', document.getElementById('notes-area').value);
+            localStorage.setItem('gymNotes', document.getElementById('notes-area').value); markDirty();
         }
 
         function switchWorkout(type, el) {
@@ -279,7 +280,7 @@
             if(e) e.stopPropagation();
             const exName = workouts[currentWorkout][exIndex].name;
             activeVars[exName] = varName;
-            localStorage.setItem('activeVars', JSON.stringify(activeVars));
+            localStorage.setItem('activeVars', JSON.stringify(activeVars)); markDirty();
             render();
         }
 
@@ -344,7 +345,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, w, h);
                         exercisePhotos[key] = canvas.toDataURL('image/jpeg', 0.6);
-                        localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos));
+                        localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos)); markDirty();
                         render();
                     };
                     img.src = ev.target.result;
@@ -423,23 +424,65 @@
             const h = JSON.parse(localStorage.getItem('gymHistory2')) || [];
             const last = h.find(e => e.exercise === name && e.variation === curVar);
             h.unshift({ exercise: name, variation: curVar, weight: w || last?.weight || '-', warmup: rm || last?.warmup || '-', date: new Date().toLocaleDateString() });
-            localStorage.setItem('gymHistory2', JSON.stringify(h));
+            localStorage.setItem('gymHistory2', JSON.stringify(h)); markDirty();
             render();
         }
 
         function addExercise() { const n = prompt("Exercise Name:"); if (n) { workouts[currentWorkout].push({ name: n, variations: ["Default"] }); saveState(); } }
         function editEx(i, e) { e.stopPropagation(); const old = workouts[currentWorkout][i].name; const n = prompt("New Name:", old); if (n) { workouts[currentWorkout][i].name = n; saveState(); } }
         function deleteEx(i, e) { e.stopPropagation(); if (confirm("Delete?")) { workouts[currentWorkout].splice(i, 1); saveState(); } }
-        function removePhoto(ex, vr, e) { e.stopPropagation(); delete exercisePhotos[`${ex}|${vr}`]; localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos)); render(); }
+        function removePhoto(ex, vr, e) { e.stopPropagation(); delete exercisePhotos[`${ex}|${vr}`]; localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos)); markDirty(); render(); }
         function saveState() { 
             localStorage.setItem('customWorkouts', JSON.stringify(workouts)); 
-            localStorage.setItem('activeVars', JSON.stringify(activeVars));
+            localStorage.setItem('activeVars', JSON.stringify(activeVars)); markDirty();
             render(); 
         }
         function exportToFile() { const d = { h: localStorage.getItem('gymHistory2'), w: localStorage.getItem('customWorkouts'), p: localStorage.getItem('exercisePhotos'), a: localStorage.getItem('activeVars'), n: localStorage.getItem('gymNotes') }; const blob = new Blob([JSON.stringify(d)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `gym_backup.json`; a.click(); }
         function importFromFile(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); if (d.h) localStorage.setItem('gymHistory2', d.h); if (d.w) localStorage.setItem('customWorkouts', typeof d.w === 'string' ? d.w : JSON.stringify(d.w)); if (d.p) localStorage.setItem('exercisePhotos', d.p); if (d.a) localStorage.setItem('activeVars', d.a); if (d.n) { localStorage.setItem('gymNotes', d.n); document.getElementById('notes-area').value = d.n; } location.reload(); }; r.readAsText(f); }
         
-        initApp(); render();
+
+        // --- Supabase sync ---
+        const SUPABASE_URL = 'https://yzkcxjllkmwenwcgxlum.supabase.co';
+        const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6a2N4amxsa213ZW53Y2d4bHVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDY1NjIsImV4cCI6MjExMzAyMjU2Mn0.QSr_baZQeYsStWFr2Hu85Kek2B4GqWV-hRRKoLDYNxI';
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
+        let sbUser = null, syncTimer = null;
+        const SYNC_KEYS = ['customWorkouts','exercisePhotos','activeVars','gymHistory2','gymNotes','theme'];
+        function collectState(){ const d={}; SYNC_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!==null) d[k]=v; }); return d; }
+        function applyState(d){ SYNC_KEYS.forEach(k=>{ if(d && d[k]!==undefined && d[k]!==null) localStorage.setItem(k,d[k]); });
+            workouts = JSON.parse(localStorage.getItem('customWorkouts')) || workouts;
+            exercisePhotos = JSON.parse(localStorage.getItem('exercisePhotos')) || {};
+            activeVars = JSON.parse(localStorage.getItem('activeVars')) || {};
+            document.getElementById('notes-area').value = localStorage.getItem('gymNotes') || '';
+            initApp(); render(); }
+        function markDirty(){ localStorage.setItem('gymUpdatedAt', new Date().toISOString()); schedulePush(); }
+        function schedulePush(){ if(!sbUser) return; clearTimeout(syncTimer); syncTimer=setTimeout(pushState, 1500); }
+        async function pushState(){ if(!sb || !sbUser || !navigator.onLine) return;
+            const ts = localStorage.getItem('gymUpdatedAt') || new Date().toISOString();
+            const { error } = await sb.from('gym_state').upsert({ user_id: sbUser.id, data: collectState(), updated_at: ts });
+            setSyncStatus(error ? 'Sync error' : 'Synced'); }
+        async function pullState(){ if(!sb || !sbUser) return;
+            const { data, error } = await sb.from('gym_state').select('data,updated_at').eq('user_id', sbUser.id).maybeSingle();
+            if(error){ setSyncStatus('Sync error'); return; }
+            const localTs = localStorage.getItem('gymUpdatedAt');
+            if(!data){ await pushState(); return; }
+            if(!localTs || new Date(data.updated_at) > new Date(localTs)){
+                applyState(data.data); localStorage.setItem('gymUpdatedAt', data.updated_at);
+            } else if(new Date(localTs) > new Date(data.updated_at)){ await pushState(); }
+            setSyncStatus('Synced'); }
+        function setSyncStatus(t){ const el=document.getElementById('sync-status'); if(el) el.textContent=t; }
+        async function syncLogin(){ if(!sb) return alert('Supabase not loaded');
+            const email = prompt('Email for sync login:'); if(!email) return;
+            const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href.split('#')[0] } });
+            alert(error ? error.message : 'Check your email and tap the login link'); }
+        async function syncLogout(){ if(sb) await sb.auth.signOut(); sbUser=null; updateSyncBtn(); setSyncStatus('Local only'); }
+        function updateSyncBtn(){ const b=document.getElementById('sync-btn'); if(!b) return;
+            b.textContent = sbUser ? '☁ ' + (sbUser.email||'Synced') : '☁ Sync login';
+            b.onclick = sbUser ? syncLogout : syncLogin; }
+        if(sb){ sb.auth.getSession().then(async ({data})=>{ sbUser = data.session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
+            sb.auth.onAuthStateChange(async (_e, session)=>{ sbUser = session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
+            window.addEventListener('online', schedulePush); }
+
+        initApp(); render(); updateSyncBtn();
     </script>
 </body>
 </html>
