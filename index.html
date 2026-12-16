@@ -168,7 +168,7 @@
         <div class="header">
             <h1 id="main-title">Gym Diary</h1>
             <div class="header-actions">
-                <button id="sync-btn" style="background:none;color:var(--text-secondary);cursor:pointer;font-size:12px;font-weight:600;padding:8px;"></button><span id="sync-status" style="font-size:11px;color:var(--text-muted);"></span><button class="theme-toggle" onclick="toggleNotes()" id="notes-btn"></button>
+                <button class="theme-toggle" id="sync-btn" title="Sync"></button><button class="theme-toggle" onclick="toggleNotes()" id="notes-btn"></button>
                 <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn"></button>
             </div>
         </div>
@@ -469,15 +469,19 @@
                 applyState(data.data); localStorage.setItem('gymUpdatedAt', data.updated_at);
             } else if(new Date(localTs) > new Date(data.updated_at)){ await pushState(); }
             setSyncStatus('Synced'); }
-        function setSyncStatus(t){ const el=document.getElementById('sync-status'); if(el) el.textContent=t; }
+        function setSyncStatus(t){ const b=document.getElementById('sync-btn'); if(b) b.title='Sync: '+t; }
         async function syncLogin(){ if(!sb) return alert('Supabase not loaded');
             const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } });
             if(error){ const email = prompt('Google login failed ('+error.message+'). Email for login link:'); if(!email) return;
                 const r = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href.split('#')[0] } });
                 alert(r.error ? r.error.message : 'Check your email and tap the login link'); } }
         async function syncLogout(){ if(sb) await sb.auth.signOut(); sbUser=null; updateSyncBtn(); setSyncStatus('Local only'); }
+        const iconCloud = `<svg class="icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`;
+        const iconCloudCheck = `<svg class="icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="9 15 11 17 15 13"/></svg>`;
         function updateSyncBtn(){ const b=document.getElementById('sync-btn'); if(!b) return;
-            b.textContent = sbUser ? '☁ ' + (sbUser.email||'Synced') : '☁ Sign in with Google';
+            b.innerHTML = sbUser ? iconCloudCheck : iconCloud;
+            b.style.opacity = sbUser ? '1' : '0.45';
+            b.title = sbUser ? ('Synced: ' + (sbUser.email||'') + ' (tap to sign out)') : 'Sign in with Google to sync';
             b.onclick = sbUser ? syncLogout : syncLogin; }
         if(sb){ sb.auth.getSession().then(async ({data})=>{ sbUser = data.session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
             sb.auth.onAuthStateChange(async (_e, session)=>{ sbUser = session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
