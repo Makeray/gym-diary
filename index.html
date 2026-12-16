@@ -303,8 +303,10 @@
         }
 
         function toggleCard(id) {
-            expandedCardId = (expandedCardId === id) ? null : id;
-            render();
+            const opening = expandedCardId !== id;
+            expandedCardId = opening ? id : null;
+            document.querySelectorAll('.card.expanded').forEach(c=>c.classList.remove('expanded'));
+            if(opening){ const el=document.getElementById('card-'+id); if(el) el.classList.add('expanded'); }
         }
 
         function handleVarTouchStart(exIdx, v, e) {
