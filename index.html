@@ -188,10 +188,10 @@
             <div class="header-actions">
                 <button class="theme-toggle" onclick="toggleNotes()" id="notes-btn"></button>
                 <button class="theme-toggle" id="settings-btn" title="Settings" onclick="toggleSettings(event)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-                <div id="settings-menu" style="display:none;position:absolute;top:64px;right:16px;background:var(--surface-color);border-radius:16px;padding:8px;min-width:240px;z-index:500;">
+                <div id="settings-menu" style="display:none;position:absolute;top:70px;right:16px;background:var(--surface-lighter);border-radius:18px;padding:8px;width:264px;z-index:500;">
                     <div id="settings-account"></div>
-                    <div style="height:1px;background:var(--border-color);margin:6px 4px;"></div>
-                    <button id="settings-theme" onclick="toggleTheme()" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:10px;"></button>
+                    <div style="height:1px;background:var(--border-color);margin:4px 12px;"></div>
+                    <button id="settings-theme" onclick="toggleTheme()" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:12px;"></button>
                 </div>
             </div>
         </div>
@@ -276,7 +276,7 @@
         function initApp() {
             const saved = localStorage.getItem('theme') || 'dark';
             document.documentElement.setAttribute('data-theme', saved);
-            document.getElementById('settings-theme').innerHTML = (saved === 'light' ? iconMoon : iconSun) + '<span>' + (saved === 'light' ? 'Dark theme' : 'Light theme') + '</span>';
+            document.getElementById('settings-theme').innerHTML = '<span style="width:24px;display:flex;justify-content:center;">' + (saved === 'light' ? iconMoon : iconSun) + '</span><span>' + (saved === 'light' ? 'Dark theme' : 'Light theme') + '</span>';
             document.getElementById('notes-btn').innerHTML = iconNote;
             document.getElementById('notes-area').value = localStorage.getItem('gymNotes') || '';
         }
@@ -286,7 +286,7 @@
             const next = cur === 'light' ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', next);
             localStorage.setItem('theme', next);
-            document.getElementById('settings-theme').innerHTML = (next === 'light' ? iconMoon : iconSun) + '<span>' + (next === 'light' ? 'Dark theme' : 'Light theme') + '</span>'; markDirty();
+            document.getElementById('settings-theme').innerHTML = '<span style="width:24px;display:flex;justify-content:center;">' + (next === 'light' ? iconMoon : iconSun) + '</span><span>' + (next === 'light' ? 'Dark theme' : 'Light theme') + '</span>'; markDirty();
         }
 
         function toggleNotes() {
@@ -561,10 +561,10 @@
         function updateSyncBtn(){ const acc=document.getElementById('settings-account'); if(!acc) return;
             const avatar = sbUser?.user_metadata?.avatar_url;
             if(sbUser){
-                acc.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:12px;">${avatar?`<img src="${esc(avatar)}" style="width:36px;height:36px;border-radius:50%;">`:`<span style="font-size:20px;font-weight:800;">G</span>`}<div style="min-width:0;"><div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sbUser.user_metadata?.full_name||'Google account')}</div><div style="font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sbUser.email||'')}</div></div></div>
+                acc.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;">${avatar?`<img src="${esc(avatar)}" style="width:36px;height:36px;border-radius:50%;">`:`<span style="font-size:20px;font-weight:800;">G</span>`}<div style="min-width:0;"><div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sbUser.user_metadata?.full_name||'Google account')}</div><div style="font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sbUser.email||'')}</div></div></div>
                 <button onclick="syncLogout()" style="width:100%;padding:12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:10px;">Sign out</button>`;
             } else {
-                acc.innerHTML=`<button onclick="syncLogin()" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:10px;"><span style="font-size:18px;font-weight:800;width:36px;text-align:center;">G</span>Sign in with Google</button>`;
+                acc.innerHTML=`<button onclick="syncLogin()" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:12px;"><span style="font-size:17px;font-weight:800;width:24px;text-align:center;line-height:1;">G</span><span>Sign in with Google</span></button>`;
             } }
         if(sb){ sb.auth.getSession().then(async ({data})=>{ sbUser = data.session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
             sb.auth.onAuthStateChange(async (_e, session)=>{ sbUser = session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
