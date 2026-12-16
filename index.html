@@ -426,6 +426,8 @@
                 
                 const card = document.createElement('div');
                 card.className = `card ${isExpanded ? 'expanded' : ''}`;
+                card.id = 'card-' + index;
+                card.style.animationDelay = (index*45) + 'ms';
                 card.innerHTML = `
                     <div class="card-header" onclick="toggleCard(${index})">
                         <div class="health-left">
