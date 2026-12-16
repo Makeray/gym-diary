@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
 <rect width="200" height="200" fill="#000"/>
-<path d="M142 60 A54 54 0 1 0 142 140" fill="none" stroke="#fff" stroke-width="21" stroke-linecap="round"/>
-<line x1="92" y1="100" x2="146" y2="100" stroke="#fff" stroke-width="19" stroke-linecap="round"/>
-<rect x="143" y="70" width="13" height="60" rx="5" fill="#fff"/>
-<rect x="160" y="79" width="11" height="42" rx="5" fill="#fff"/>
-</svg>
+<g stroke="#fff" fill="#fff">
+<rect x="38" y="34" width="124" height="148" rx="14" fill="none" stroke-width="13"/>
+<rect x="70" y="16" width="60" height="32" rx="10" stroke="none"/>
+<circle cx="100" cy="30" r="8" fill="#000" stroke="none"/>
+<line x1="62" y1="88" x2="138" y2="88" stroke-width="11"/>
+<rect x="56" y="71" width="12" height="34" rx="5" stroke="none"/>
+<rect x="70" y="64" width="12" height="48" rx="5" stroke="none"/>
+<rect x="118" y="64" width="12" height="48" rx="5" stroke="none"/>
+<rect x="132" y="71" width="12" height="34" rx="5" stroke="none"/>
+<line x1="58" y1="132" x2="96" y2="132" stroke-width="11" stroke-linecap="round"/>
+<line x1="58" y1="156" x2="86" y2="156" stroke-width="11" stroke-linecap="round"/>
+<polyline points="112,146 126,160 148,130" fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>
