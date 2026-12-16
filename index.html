@@ -471,12 +471,13 @@
             setSyncStatus('Synced'); }
         function setSyncStatus(t){ const el=document.getElementById('sync-status'); if(el) el.textContent=t; }
         async function syncLogin(){ if(!sb) return alert('Supabase not loaded');
-            const email = prompt('Email for sync login:'); if(!email) return;
-            const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href.split('#')[0] } });
-            alert(error ? error.message : 'Check your email and tap the login link'); }
+            const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } });
+            if(error){ const email = prompt('Google login failed ('+error.message+'). Email for login link:'); if(!email) return;
+                const r = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href.split('#')[0] } });
+                alert(r.error ? r.error.message : 'Check your email and tap the login link'); } }
         async function syncLogout(){ if(sb) await sb.auth.signOut(); sbUser=null; updateSyncBtn(); setSyncStatus('Local only'); }
         function updateSyncBtn(){ const b=document.getElementById('sync-btn'); if(!b) return;
-            b.textContent = sbUser ? '☁ ' + (sbUser.email||'Synced') : '☁ Sync login';
+            b.textContent = sbUser ? '☁ ' + (sbUser.email||'Synced') : '☁ Sign in with Google';
             b.onclick = sbUser ? syncLogout : syncLogin; }
         if(sb){ sb.auth.getSession().then(async ({data})=>{ sbUser = data.session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
             sb.auth.onAuthStateChange(async (_e, session)=>{ sbUser = session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
