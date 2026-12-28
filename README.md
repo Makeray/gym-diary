@@ -1,37 +1,16 @@
 # Gym Diary
 
-A minimalist workout notebook — two workouts, weights and notes. Nothing else.
+Minimal workout log PWA: Workout A/B, exercise variations, working and warm-up weights, exercise photos, notes, and optional Google sign-in sync via Supabase.
 
-**[▶ Open the live app](https://workout3-xi.vercel.app)**
-
-## Features
-
-- **A/B routines** — two alternating workouts, ready to start in one tap
-- **Exercise variations** — swap an exercise for an alternative without breaking the plan
-- **Machine photos** — see exactly which machine an exercise refers to
-- **Progress history** — past weights and notes at a glance, so the next set is never a guess
-- **Offline-first PWA** — installable, works in the gym with no signal
-- **Cloud sync** — sign in with Google (Supabase) and pick up on any device
-
-## Tech stack
-
-- Vanilla HTML, CSS and JavaScript — a single `index.html`, no build step
-- PWA: web app manifest + service worker (`sw.js`)
-- [Supabase](https://supabase.com) for auth (Google sign-in) and cloud sync
-- Deployed on [Vercel](https://vercel.com)
+Live: https://workout3-xi.vercel.app
 
 ## Run locally
 
-No dependencies and no build. Clone the repo and serve the folder over HTTP (a service worker needs `http://`, not `file://`):
+Serve this folder with any static file server and open `index.html`. The app works offline after the first load (service worker) and stores data in `localStorage`; signing in with Google syncs it through Supabase.
 
-```bash
-git clone https://github.com/Makeray/gym-diary.git
-cd gym-diary
-python3 -m http.server 8000
-```
+## Stack
 
-Then open <http://localhost:8000>. Any static server works just as well, e.g. `npx serve .`
-
----
-
-Built by [Dmitry Usenko](https://github.com/Makeray) — a personal tool I actually use.
+- Single-file HTML/CSS/JS app (`index.html`), no build step
+- [Motion](https://motion.dev) for card and press animations (bundled locally)
+- Supabase Auth (Google) + Postgres row-level security for sync, Storage for uploaded photos
+- Vercel hosting

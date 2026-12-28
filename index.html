@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#000000">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Gym Diary</title>
-    
+
     <meta name="theme-color" content="#000000">
+    <style>html{background:#000000}</style>
+    <meta name="color-scheme" content="dark">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="GymDiary">
     
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2936/2936886.png">
     
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icon-192.png">
@@ -19,184 +20,104 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-color: #000000; 
-            --surface-color: #1c1c1e; 
-            --surface-lighter: #2c2c2e; 
-            --text-primary: #ffffff; 
-            --text-secondary: #aaaaaa; 
-            --text-muted: #666666; 
-            --border-color: #2c2c2e;
-            --btn-save-bg: #f2f2f7; 
-            --btn-save-text: #000000;
-            --control-bg: #121214;
-            --active-var-bg: #3a3a3c;
-            --active-var-text: #ffffff;
-            --menu-bg: #2c2c2e;
-            --menu-border: #3a3a3c;
-            --radius-xl: 16px; 
-            --radius-md: 10px;
+        :root{
+            --bg:#000; --surface:#1c1c1e; --surface2:#2c2c2e; --control:#121214;
+            --text:#fff; --muted:#8e8e93; --muted2:#9a9aa0; --icon:#d8d8dc;
+            --border:#2c2c2e; --seg-on:#343438; --danger:#ff3b30;
+            --save-bg:#f2f2f7; --save-text:#000;
         }
-
-        [data-theme="light"] {
-            --bg-color: #f2f2f2; 
-            --surface-color: #ffffff; 
-            --surface-lighter: #f2f2f7; 
-            --text-primary: #000000; 
-            --text-secondary: #666666; 
-            --text-muted: #aaaaaa; 
-            --border-color: #f2f2f7;
-            --btn-save-bg: #111111;
-            --btn-save-text: #ffffff;
-            --control-bg: #e5e5ea;
-            --active-var-bg: #8e8e93;
-            --active-var-text: #ffffff;
-            --menu-bg: #ffffff;
-            --menu-border: #d9d9de;
-        }
-
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Inter', sans-serif; border: none; outline: none; }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            margin: 0; padding: 0;
-            -webkit-font-smoothing: antialiased;
-            transition: background-color 0.3s ease;
-            display: flex; justify-content: center;
-            -webkit-user-select: none; user-select: none;
-            padding-top: env(safe-area-inset-top);
-        }
-
-        .app-container {
-            width: 100%; max-width: 600px; min-height: 100vh;
-            padding: 16px;
-            padding-bottom: max(100px, env(safe-area-inset-bottom));
-        }
-
-        .icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-top: 8px; }
-        h1 { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.5px; }
-        .header-actions { display: flex; gap: 8px; align-items:center; }
-        .theme-toggle { background: var(--surface-color); color: var(--text-primary); cursor: pointer; padding: 9px; display: flex; border-radius: 50%; align-items:center; justify-content:center; width:38px; height:38px; } .theme-toggle:active{ transform:scale(.94); }
-
-        .tabs { display: flex; background: var(--surface-color); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
-        .tab { flex: 1; text-align: center; padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--text-muted); border-radius: 9px; cursor: pointer; }
-        .tab.active { background: var(--surface-lighter); color: var(--text-primary); }
-
-        .card { background: var(--surface-color); border-radius: var(--radius-xl); margin-bottom: 12px; overflow: hidden; }
-        .card-header { padding: 18px 16px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; cursor: pointer; }
-        .health-left { display: flex; flex-direction: column; gap: 4px; }
-        .title { font-size: 16px; font-weight: 700; line-height: 1.2; }
-        .variation-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; }
-        .warmup-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
-        .weight-value { font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 800; line-height: 1; white-space: nowrap; }
-        .weight-unit { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-left: 2px; }
-
-        .card-body { display: none; padding: 12px 16px 16px 16px; border-top: 1px solid var(--border-color); }
-        .card.expanded .card-body { display: block; }
-
-        .var-selector { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 8px; scrollbar-width: none; }
-        .var-selector::-webkit-scrollbar { display: none; }
-        .var-chip { padding: 8px 14px; background: var(--surface-lighter); border-radius: 20px; font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; cursor: pointer; transition: all 0.2s ease; }
-        .var-chip.active { background: var(--active-var-bg); color: var(--active-var-text); }
-        .var-add { background: var(--control-bg); color: var(--text-secondary); padding: 8px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
-
-        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        .input-wrapper { position: relative; background: var(--surface-lighter); border-radius: var(--radius-md); padding: 10px 14px; }
-        .input-wrapper label { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
-        input { width: 100%; background: none; color: var(--text-primary); font-size: 18px; font-weight: 700; padding: 0; -webkit-user-select: text; user-select: text;}
-
-        .btn-save { width: 100%; background: var(--btn-save-bg); color: var(--btn-save-text); padding: 16px; border-radius: 12px; font-size: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-bottom: 16px; transition: opacity 0.2s; }
-
-        .photo-section { margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 16px; }
-        .photo-container { position: relative; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-color); width: 100%; display: flex; align-items: center; justify-content: center; }
-        .photo-container.has-photo { height: 200px; margin-bottom: 12px; }
-        .photo-container img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .photo-btn { font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: var(--surface-lighter); border-radius: var(--radius-md); margin-bottom: 12px; }
-        .photo-remove { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: #fff; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-        .bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .action-link-btn { background: var(--control-bg); color: var(--text-secondary); padding: 12px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; }
-
-        .footer-controls { 
-            display: grid; 
-            grid-template-columns: 1fr; 
-            gap: 8px; 
-            margin-top: 24px; 
-        }
-        .btn-control { 
-            background: var(--control-bg); 
-            color: var(--text-primary); 
-            padding: 14px 4px; 
-            border-radius: 12px; 
-            font-size: 12px; 
-            font-weight: 700; 
-            cursor: pointer; 
-            display: flex; align-items: center; justify-content: center; gap: 6px; 
-            transition: background 0.2s ease; 
-        }
-        .btn-control span { display: none; } 
-        .btn-control.btn-add-main span { display: inline; } 
-        .btn-control:active { background: var(--surface-lighter); }
-        
-
-        /* Стиль для поля заметок */
-        #notes-area {
-            width: 100%;
-            height: calc(100vh - 180px);
-            background: var(--surface-color);
-            border-radius: var(--radius-xl);
-            padding: 20px;
-            color: var(--text-primary);
-            font-size: 16px;
-            line-height: 1.6;
-            resize: none;
-            border: none;
-            outline: none;
-            -webkit-user-select: text;
-            user-select: text;
-        }
-
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
-        .modal-content { background: var(--surface-color); width: 100%; max-width: 300px; border-radius: 20px; overflow: hidden; }
-        .modal-btn { width: 100%; padding: 18px; text-align: center; font-size: 16px; font-weight: 600; color: var(--text-primary); cursor: pointer; border-bottom: 1px solid var(--border-color); }
-        .modal-btn.danger { color: #ff3b30; }
-        .modal-btn:last-child { border-bottom: none; }
-
-        /* Animations */
-        @keyframes cardIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
-        #app-content.animate-in .card { animation: cardIn .3s ease both; }
-        .card-body { display:grid; grid-template-rows: 0fr; opacity:0; transition: grid-template-rows .28s ease, opacity .2s ease, padding .28s ease; padding-top:0; padding-bottom:0; border-top:1px solid transparent; }
-        .card-body > * { overflow:hidden; min-height:0; }
-        .card.expanded .card-body { display:grid; grid-template-rows: 1fr; opacity:1; padding-top:12px; padding-bottom:16px; border-top-color: var(--border-color); }
-        .tab { transition: background .25s ease, color .25s ease; }
-        .var-chip, .btn-save, .btn-control, .photo-btn, .action-link-btn { transition: transform .12s ease, background .2s ease, color .2s ease, opacity .2s ease; }
-        .var-chip:active, .btn-save:active, .btn-control:active, .photo-btn:active, .action-link-btn:active, .tab:active { transform: scale(.98); }
-        .card-header:active { opacity:.75; }
-        .card-header { transition: opacity .15s ease; }
-        @keyframes modalIn { from { opacity:0; transform: scale(.96) translateY(8px); } to { opacity:1; transform:none; } }
-        .modal-overlay[style*="flex"] .modal-content, .modal-overlay.open .modal-content { animation: modalIn .22s ease both; }
-        .modal-overlay { transition: opacity .2s ease; }
-        body, .card, .tabs, .tab, .var-chip, .input-wrapper, .btn-control, .theme-toggle { transition: background-color .3s ease, color .3s ease; }
-        @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+        html{background:var(--bg);color-scheme:dark;scrollbar-width:none;-ms-overflow-style:none}
+        html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+        body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;display:flex;justify-content:center;-webkit-user-select:none;user-select:none;padding-top:env(safe-area-inset-top);scrollbar-width:none;-ms-overflow-style:none}
+        button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+        button:active{transform:scale(.98)}
+        .app-container{width:100%;max-width:480px;min-height:100dvh;padding:12px 16px 110px;position:relative}
+        .icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+        .header{display:flex;justify-content:space-between;align-items:center;margin:0 0 20px}
+        h1{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:0;display:flex;align-items:center;gap:10px}
+        #main-title .app-icon{width:32px;height:32px;border-radius:8px;flex:none;display:block}
+        .header-actions{display:flex;gap:8px;align-items:center}
+        .header .icon{width:18px;height:18px}
+        .icon-btn{width:38px;height:38px;padding:9px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--icon);cursor:pointer}
+        .icon-btn:active{transform:scale(.94)}
+        @keyframes syncSpin{to{transform:rotate(360deg)}}
+        #account-btn.syncing svg,#account-btn.syncing img{animation:syncSpin .8s linear infinite}
+        .tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:20px}
+        .tab{flex:1;text-align:center;padding:10px 0;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;transition:background .25s ease,color .25s ease}
+        .tab.active{background:var(--seg-on);color:var(--text)}
+        .card{background:var(--surface);border-radius:18px;margin-bottom:10px;overflow:hidden}
+        .card-header{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;min-height:84px;cursor:pointer;transition:opacity .15s ease}
+        .card-header:active{opacity:.75}
+        .card-main{min-width:0}
+        .health-right{min-width:max-content}
+        .card-thumb{width:56px;height:56px;object-fit:cover;border-radius:13px;display:block;background:var(--surface2);cursor:zoom-in}
+        .title{font-size:16px;font-weight:750;line-height:1.2;overflow-wrap:break-word}
+        .variation-sub{font-size:12px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+        .warmup-label{font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap}
+        .warmup-label b{color:var(--icon);font-weight:700}
+        .weight-value{font-size:28px;font-weight:850;letter-spacing:-.8px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
+        .weight-unit{font-size:14px;color:var(--muted);font-weight:650;margin-left:2px}
+        .card-body{display:grid;grid-template-rows:0fr;opacity:0;padding:0 14px;border-top:1px solid transparent}
+        .card-body>*{overflow:hidden;min-height:0}
+        .card.expanded .card-body{grid-template-rows:1fr;opacity:1;padding-top:14px;padding-bottom:14px;border-top-color:var(--border)}
+        .var-selector{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none}
+        .var-selector::-webkit-scrollbar{display:none}
+        .var-chip{display:flex;align-items:center;padding:8px 14px;background:var(--surface2);border-radius:20px;font-size:12px;font-weight:700;color:#a8a8ad;white-space:nowrap;cursor:pointer;transition:background .2s ease,color .2s ease}
+        .var-chip.active{background:var(--save-bg);color:var(--save-text)}
+        .var-add{display:flex;align-items:center;padding:8px 12px;background:var(--control);color:var(--muted);border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+        .input-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .input-wrapper{background:var(--control);border-radius:16px;padding:10px;min-width:0}
+        .input-wrapper label{display:block;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .stepper{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:4px}
+        .stepper button{height:48px;border-radius:12px;background:var(--surface2);font-size:22px;font-weight:700;color:var(--text)}
+        .stepper input{width:100%;min-width:0;background:none;border:0;outline:none;color:var(--text);text-align:center;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;padding:0;-webkit-user-select:text;user-select:text;font-family:inherit}
+        .stepper input::placeholder{color:var(--muted)}
+        .btn-save{width:100%;min-height:56px;border-radius:15px;background:var(--save-bg);color:var(--save-text);font-weight:850;font-size:15px;cursor:pointer;margin-top:12px}
+        .manage-section{margin-top:10px}
+        .manage-row{display:grid;grid-template-columns:1fr 1fr 52px;gap:10px;position:relative}
+        .action-link-btn{background:var(--control);color:var(--muted);min-height:52px;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700}
+        .photo-menu-btn{background:var(--control);color:var(--muted);border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+        .photo-menu{position:absolute;right:0;bottom:calc(100% + 8px);width:230px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.38);z-index:20;display:none}
+        .photo-menu.open{display:block}
+        .photo-menu button{width:100%;background:none;color:var(--text);display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer}
+        .photo-menu button:active{background:var(--control)}
+        .photo-menu button.danger{color:var(--danger)}
+        .footer-controls{margin-top:6px}
+        .btn-control{width:100%;min-height:56px;border-radius:15px;background:var(--control);color:var(--icon);font-weight:750;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+        #notes-area{width:100%;height:calc(100dvh - 180px);background:var(--surface);border-radius:18px;padding:20px;color:var(--text);font-size:16px;line-height:1.6;resize:none;border:0;outline:none;-webkit-user-select:text;user-select:text;font-family:inherit}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center;padding:20px;transition:opacity .2s ease}
+        .modal-content{background:var(--surface);width:100%;max-width:320px;border-radius:18px;overflow:hidden}
+        .modal-btn{width:100%;padding:18px;text-align:center;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border);background:none}
+        .modal-btn.danger{color:var(--danger)}
+        .modal-btn:last-child{border-bottom:none}
+        .ask-input{width:100%;background:var(--surface2);color:var(--text);padding:12px;border-radius:12px;font-size:16px;margin-bottom:14px;border:0;outline:none;font-family:inherit;-webkit-user-select:text;user-select:text}
+        .ask-btn{flex:1;padding:13px;border-radius:12px;font-weight:700;cursor:pointer}
+        .ask-btn-cancel{background:var(--surface2);color:var(--text)}
+        .ask-btn-ok{background:var(--save-bg);color:var(--save-text);font-weight:800}
+        .photo-viewer{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s ease}
+        .photo-viewer.open{opacity:1;pointer-events:auto}
+        .photo-viewer img{width:100vw;height:100dvh;object-fit:contain;transform:scale(.985);transition:transform .22s ease}
+        .photo-viewer.open img{transform:scale(1)}
+        .photo-viewer-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;background:rgba(28,28,30,.82);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+        .photo-viewer-close .icon{width:20px;height:20px}
+        .photo-viewer-caption{position:absolute;left:16px;right:72px;bottom:max(16px,env(safe-area-inset-bottom));color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.8);pointer-events:none}
+        @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        body.no-motion #app-content.animate-in .card{animation:cardIn .3s ease both}
+        @keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+        body.no-motion .modal-overlay[style*="flex"] .modal-content{animation:modalIn .22s ease both}
+        @media(max-width:400px){.weight-value{font-size:24px}.card-header.has-photo{grid-template-columns:48px minmax(0,1fr) auto!important}.card-thumb{width:48px;height:48px}}
+        @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     </style>
 </head>
 <body>
 
     <div class="app-container" style="position:relative;">
         <div class="header">
-            <h1 id="main-title"><svg width="30" height="30" viewBox="0 0 200 200" style="vertical-align:-6px;margin-right:10px;"><g stroke="currentColor" fill="currentColor"><rect x="38" y="34" width="124" height="148" rx="14" fill="none" stroke-width="13"/><rect x="70" y="16" width="60" height="32" rx="10" stroke="none"/><line x1="62" y1="88" x2="138" y2="88" stroke-width="11"/><rect x="56" y="71" width="12" height="34" rx="5" stroke="none"/><rect x="70" y="64" width="12" height="48" rx="5" stroke="none"/><rect x="118" y="64" width="12" height="48" rx="5" stroke="none"/><rect x="132" y="71" width="12" height="34" rx="5" stroke="none"/><line x1="58" y1="132" x2="96" y2="132" stroke-width="11" stroke-linecap="round"/><line x1="58" y1="156" x2="86" y2="156" stroke-width="11" stroke-linecap="round"/><polyline points="112,146 126,160 148,130" fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span id="title-text">Gym Diary</span></h1>
+            <h1 id="main-title"><svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#000"/><path d="M 348.3 358.6 A 138 138 0 1 1 348.3 153.4" fill="none" stroke="#fff" stroke-width="56"/><rect x="248" y="230" width="150" height="52" rx="26" fill="#fff"/></svg><span id="title-text">Gym Diary</span></h1>
             <div class="header-actions">
-                <button class="theme-toggle" onclick="toggleNotes()" id="notes-btn"></button>
-                <button class="theme-toggle" id="settings-btn" title="Settings" onclick="toggleSettings(event)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-                <div id="settings-menu" style="display:none;position:absolute;top:70px;right:16px;background:var(--menu-bg);border:1px solid var(--menu-border);border-radius:18px;padding:8px;width:280px;z-index:500;">
-                    <div id="settings-account"></div>
-                    <div style="height:1px;background:var(--border-color);margin:4px 12px;"></div>
-                    <button id="settings-theme" onclick="toggleTheme()" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:12px;"></button>
-                </div>
+                <button class="icon-btn" onclick="toggleNotes()" id="notes-btn"></button>
+                <button class="icon-btn" id="account-btn" title="Account" aria-label="Account" onclick="accountTap(event)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></button>
             </div>
         </div>
 
@@ -209,7 +130,7 @@
             <div id="app-content"></div>
             
             <div class="footer-controls">
-                <button class="btn-control btn-add-main" onclick="addExercise()">
+                <button class="btn-control" onclick="addExercise()">
                     <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>Add Exercise</span>
                 </button>
@@ -226,36 +147,44 @@
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-btn" id="modal-rename-btn">Rename Variation</div>
             <div class="modal-btn danger" id="modal-delete-btn">Delete Variation</div>
-            <div class="modal-btn" style="color: var(--text-muted)" onclick="closeModal()">Cancel</div>
+            <div class="modal-btn" style="color: var(--muted)" onclick="closeModal()">Cancel</div>
         </div>
     </div>
 
+    <div class="photo-viewer" id="photo-viewer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Exercise photo" onclick="closePhotoViewer()">
+        <img id="photo-viewer-img" alt="">
+        <div class="photo-viewer-caption" id="photo-viewer-caption"></div>
+        <button class="photo-viewer-close" type="button" title="Close photo" aria-label="Close photo" onclick="closePhotoViewer(event)"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="motion-1.js"></script>
+    <script src="motion-2.js"></script>
+    <script src="motion.min.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(()=>{});
         }
 
-        const iconSun = `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
-        const iconMoon = `<svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
         const iconNote = `<svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
         const iconClose = `<svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
         const iconEdit = `<svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
         const iconTrash = `<svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
-        const iconPhoto = `<svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+        const iconPhoto = `<svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`;
+        const iconEye = `<svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 
         function esc(t){ return String(t??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
         function escJs(t){ return String(t??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/</g,'\\x3c'); }
         function askModal(title, def, isConfirm){
             return new Promise(resolve=>{
-                const ov=document.createElement('div'); ov.className='modal-overlay'; ov.style.display='flex';
+                const ov=document.createElement('div'); ov.className='modal-overlay'; ov.style.display='flex'; requestAnimationFrame(()=>popIn(ov.querySelector('.modal-content')));
                 ov.innerHTML=`<div class="modal-content" style="padding:20px;">
                     <div style="font-weight:700;margin-bottom:14px;">${esc(title)}</div>
-                    ${isConfirm?'':`<input id="ask-input" value="${esc(def||'')}" style="width:100%;background:var(--surface-lighter);color:var(--text-primary);padding:12px;border-radius:10px;font-size:16px;margin-bottom:14px;">`}
+                    ${isConfirm?'':`<input id="ask-input" class="ask-input" value="${esc(def||'')}">`}
                     <div style="display:flex;gap:10px;">
-                      <button id="ask-cancel" style="flex:1;padding:13px;border-radius:10px;background:var(--surface-lighter);color:var(--text-primary);font-weight:700;cursor:pointer;">Cancel</button>
-                      <button id="ask-ok" style="flex:1;padding:13px;border-radius:10px;background:var(--btn-save-bg);color:var(--btn-save-text);font-weight:800;cursor:pointer;">OK</button>
+                      <button id="ask-cancel" class="ask-btn ask-btn-cancel">Cancel</button>
+                      <button id="ask-ok" class="ask-btn ask-btn-ok">OK</button>
                     </div></div>`;
                 document.body.appendChild(ov);
                 const inp=ov.querySelector('#ask-input'); if(inp){ inp.focus(); inp.select(); }
@@ -269,29 +198,113 @@
         const askInput=(t,d)=>askModal(t,d,false);
         const askConfirm=t=>askModal(t,null,true);
 
-        let workouts = JSON.parse(localStorage.getItem('customWorkouts')) || { 'A': [{ name: "Dumbbell Press", variations: ["Default"] }], 'B': [] };
-        let exercisePhotos = JSON.parse(localStorage.getItem('exercisePhotos')) || {}; 
+        const hasSavedWorkouts = localStorage.getItem('customWorkouts') !== null;
+        const hasSavedHistory = localStorage.getItem('gymHistory2') !== null;
+        // Seed only a truly fresh start (no saved workouts and no saved history):
+        // Workout A gets 5 sample exercises with photos and weights, Workout B starts empty.
+        // Existing user data is never overwritten or mixed with sample history.
+        let workouts = JSON.parse(localStorage.getItem('customWorkouts')) || { 'A': [{name:"Bench Press",variations:["Barbell","Dumbbell"]},{name:"Pull-Ups",variations:["Default","Weighted"]},{name:"Squat",variations:["Barbell","Goblet"]},{name:"Overhead Press",variations:["Barbell","Dumbbell"]},{name:"Incline Dumbbell Press",variations:["Default"]}], 'B': [] };
+        if(!hasSavedWorkouts && !hasSavedHistory){localStorage.setItem('gymHistory2',JSON.stringify([
+        {exercise:"Bench Press",variation:"Barbell",weight:"80",warmup:"40",date:"12/15/2026"},
+        {exercise:"Pull-Ups",variation:"Default",weight:"12",warmup:"-",date:"12/15/2026"},
+        {exercise:"Squat",variation:"Barbell",weight:"100",warmup:"50",date:"12/15/2026"},
+        {exercise:"Overhead Press",variation:"Barbell",weight:"45",warmup:"20",date:"12/15/2026"},
+        {exercise:"Incline Dumbbell Press",variation:"Default",weight:"30",warmup:"14",date:"12/15/2026"}
+        ]));}
+        let exercisePhotos = JSON.parse(localStorage.getItem('exercisePhotos')) || {};
+        const NO_PHOTO = '__no_photo__';
+        const DEFAULT_PHOTOS = {"Bench Press":"photos/bench-press.jpg","Pull-Ups":"photos/pull-ups.jpg","Squat":"photos/squat.jpg","Overhead Press":"photos/overhead-press.jpg","Incline Dumbbell Press":"photos/incline-dumbbell-press.jpg","Cable Fly":"photos/cable-fly.jpg","Triceps Pushdown":"photos/triceps-pushdown.jpg","Lateral Raise":"photos/lateral-raise.jpg","Deadlift":"photos/deadlift.jpg","Barbell Row":"photos/barbell-row.jpg","Leg Press":"photos/leg-press.jpg","Dips":"photos/dips.jpg","Lat Pulldown":"photos/lat-pulldown.jpg","Leg Curl":"photos/leg-curl.jpg","Biceps Curl":"photos/biceps-curl.jpg","Calf Raise":"photos/calf-raise.jpg"}; 
         let activeVars = JSON.parse(localStorage.getItem('activeVars')) || {}; 
         let currentWorkout = 'A';
         let expandedCardId = null;
         let pressTimer;
         let isNotesOpen = false;
 
+        const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const hasMotion = () => typeof Motion !== 'undefined' && !reducedMotion();
+        if(typeof Motion === 'undefined') document.body && document.body.classList.add('no-motion');
+        // Card spring: bounce .09, visualDuration .35 open / .30 close.
+        // restDelta 1px + restSpeed
+        // 25px/s cut the spring tail (defaults 0.5px / 2px/s creep long
+        // after visible motion ends); cleanup snap stays under a pixel.
+        const SPRING_OPEN = { type:'spring', visualDuration:.35, bounce:.09, restDelta:1, restSpeed:25 };
+        const SPRING_CLOSE = { type:'spring', visualDuration:.30, bounce:.09, restDelta:1, restSpeed:25 };
+        const EASE_DECEL = [.05,.7,.1,1];
+        // One animated value drives height + padding + border proportionally.
+        // Height alone clamps at padding+border (~29px, border-box): the card
+        // froze there for the whole spring tail, then jumped when the
+        // collapsed styles landed. Proportional padding reaches true 0.
+        function animateBody(card, opening, done){
+            const body = card && card.querySelector('.card-body');
+            if(!body || !hasMotion()){ if(card) card.classList.toggle('expanded', opening); if(done) done(); return; }
+            const padT = 14;
+            const padB = 14;
+            const cleanup = () => { body.style.display=''; body.style.height=''; body.style.paddingTop=''; body.style.paddingBottom=''; body.style.borderTopWidth=''; body.style.opacity=''; body.style.overflow=''; };
+            try {
+                if(body._animControls && body._animControls.stop) body._animControls.stop();
+                const token = (body._animToken = (body._animToken || 0) + 1);
+                const interrupted = !!body.style.height;
+                const cur = body.offsetHeight;
+                if(opening) card.classList.add('expanded');
+                // .card-body is a 0fr/1fr grid in CSS; force block while
+                // animating, measure full height, restore before paint.
+                body.style.display = 'block';
+                body.style.height = 'auto';
+                body.style.paddingTop = padT+'px'; body.style.paddingBottom = padB+'px';
+                body.style.borderTopWidth = '1px'; body.style.overflow = 'hidden';
+                const full = body.offsetHeight;
+                const from = opening ? (interrupted ? cur : 0) : cur;
+                const target = opening ? full : 0;
+                const obj = { h: from };
+                const apply = () => {
+                    const f = full > 0 ? Math.max(0, Math.min(1, obj.h / full)) : 0;
+                    body.style.height = Math.max(0, obj.h) + 'px';
+                    body.style.paddingTop = (padT * f) + 'px';
+                    body.style.paddingBottom = (padB * f) + 'px';
+                    body.style.borderTopWidth = f + 'px';
+                    body.style.opacity = String(f);
+                };
+                apply();
+                const opts = Object.assign({}, opening ? SPRING_OPEN : SPRING_CLOSE, { onUpdate: apply });
+                body._animControls = Motion.animate(obj, { h: target }, opts);
+                const settle = () => {
+                    if(body._animToken !== token) return; // superseded by newer tap
+                    if(!opening) card.classList.remove('expanded');
+                    cleanup();
+                    if(done) done();
+                };
+                body._animControls.finished.then(settle).catch(()=>{});
+            } catch(e) {
+                cleanup();
+                card.classList.toggle('expanded', opening);
+                if(done) done();
+            }
+        }
+        function popIn(el){
+            // Modal/menu: quiet fade + small rise, no bounce, no scale pop.
+            if(hasMotion() && el) Motion.animate(el, { opacity:[0,1], y:[6,0] }, { duration:.25, ease:EASE_DECEL });
+        }
         function initApp() {
-            const saved = localStorage.getItem('theme') || 'dark';
-            document.documentElement.setAttribute('data-theme', saved);
-            document.getElementById('settings-theme').innerHTML = '<span style="width:24px;display:flex;justify-content:center;">' + (saved === 'light' ? iconMoon : iconSun) + '</span><span>' + (saved === 'light' ? 'Dark theme' : 'Light theme') + '</span>';
+            ensureStatusBar();
             document.getElementById('notes-btn').innerHTML = iconNote;
             document.getElementById('notes-area').value = localStorage.getItem('gymNotes') || '';
         }
 
-        function toggleTheme() {
-            const cur = document.documentElement.getAttribute('data-theme');
-            const next = cur === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', next);
-            localStorage.setItem('theme', next);
-            document.getElementById('settings-theme').innerHTML = '<span style="width:24px;display:flex;justify-content:center;">' + (next === 'light' ? iconMoon : iconSun) + '</span><span>' + (next === 'light' ? 'Dark theme' : 'Light theme') + '</span>'; markDirty();
+        function ensureStatusBar() {
+            document.documentElement.style.background = '#000000';
+            // Installed Android PWAs do not reliably repaint the status bar
+            // when an existing theme-color meta is merely mutated, so always
+            // replace the element to force Chrome to notice it. Re-applied
+            // on return from background, where Chrome can restore a stale
+            // status-bar colour.
+            const old = document.querySelector('meta[name="theme-color"]');
+            const fresh = document.createElement('meta');
+            fresh.name = 'theme-color'; fresh.content = '#000000';
+            if (old) old.replaceWith(fresh); else document.head.appendChild(fresh);
         }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ensureStatusBar(); });
+        window.addEventListener('pageshow', ensureStatusBar);
+        window.addEventListener('focus', ensureStatusBar);
 
         function toggleNotes() {
             isNotesOpen = !isNotesOpen;
@@ -310,14 +323,16 @@
             expandedCardId = null;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             el.classList.add('active');
-            render();
+            render(true);
         }
 
         function toggleCard(id) {
             const opening = expandedCardId !== id;
+            const prev = expandedCardId;
             expandedCardId = opening ? id : null;
-            document.querySelectorAll('.card.expanded').forEach(c=>c.classList.remove('expanded'));
-            if(opening){ const el=document.getElementById('card-'+id); if(el) el.classList.add('expanded'); }
+            if(prev !== null && prev !== id){ const pc=document.getElementById('card-'+prev); if(pc) animateBody(pc, false); }
+            const el=document.getElementById('card-'+id);
+            if(el) animateBody(el, opening);
         }
 
         function handleVarTouchStart(exIdx, v, e) {
@@ -336,7 +351,7 @@
 
         function openVarModal(exIdx, vName) {
             const modal = document.getElementById('var-modal');
-            modal.style.display = 'flex';
+            modal.style.display = 'flex'; popIn(modal.querySelector('.modal-content'));
             document.getElementById('modal-rename-btn').onclick = async () => {
                 const newName = await askInput("Rename:", vName);
                 if (newName && newName !== vName) {
@@ -366,6 +381,46 @@
         }
 
         function closeModal() { document.getElementById('var-modal').style.display = 'none'; }
+
+        function openPhotoViewer(index, e) {
+            if(e) e.stopPropagation();
+            const ex = workouts[currentWorkout][index];
+            if(!ex) return;
+            const variations = ex.variations || ["Default"];
+            const curVar = activeVars[ex.name] || variations[0];
+            const storedPhoto = exercisePhotos[`${ex.name}|${curVar}`];
+            const photo = storedPhoto === NO_PHOTO ? null : ((storedPhoto && storedPhoto !== NO_PHOTO ? storedPhoto : null) || DEFAULT_PHOTOS[ex.name]);
+            if(!photo) return;
+            closePhotoMenus();
+            const viewer = document.getElementById('photo-viewer');
+            const img = document.getElementById('photo-viewer-img');
+            img.src = photo;
+            img.alt = `${ex.name} — ${curVar}`;
+            document.getElementById('photo-viewer-caption').textContent = `${ex.name} · ${curVar}`;
+            viewer.classList.add('open');
+            viewer.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePhotoViewer(e) {
+            if(e) e.stopPropagation();
+            const viewer = document.getElementById('photo-viewer');
+            if(!viewer.classList.contains('open')) return;
+            viewer.classList.remove('open');
+            viewer.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            setTimeout(() => { if(!viewer.classList.contains('open')) document.getElementById('photo-viewer-img').removeAttribute('src'); }, 240);
+        }
+        document.addEventListener('keydown', e => { if(e.key === 'Escape') { closePhotoViewer(); closePhotoMenus(); } });
+
+        function closePhotoMenus() { document.querySelectorAll('.photo-menu.open').forEach(m => m.classList.remove('open')); }
+        function togglePhotoMenu(index, e) {
+            if(e) e.stopPropagation();
+            const menu = document.getElementById('photo-menu-' + index);
+            const wasOpen = menu && menu.classList.contains('open');
+            closePhotoMenus();
+            if(menu && !wasOpen) menu.classList.add('open');
+        }
+        document.addEventListener('click', e => { if(!e.target.closest('.manage-row')) closePhotoMenus(); });
 
         async function addVariation(exIndex, e) {
             if(e) e.stopPropagation();
@@ -420,13 +475,15 @@
             container.innerHTML = '';
             const history = JSON.parse(localStorage.getItem('gymHistory2')) || [];
 
-            if(!workouts[currentWorkout].length){ container.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:48px 20px;font-size:14px;">No exercises yet.<br>Tap Add Exercise below.</div>'; }
+            if(!workouts[currentWorkout].length){ container.innerHTML='<div style="text-align:center;color:var(--muted);padding:48px 20px;font-size:14px;">No exercises yet.<br>Tap Add Exercise below.</div>'; }
             workouts[currentWorkout].forEach((ex, index) => {
                 const variations = ex.variations || ["Default"];
                 const curVar = activeVars[ex.name] || variations[0];
                 const last = history.find(e => e.exercise === ex.name && e.variation === curVar);
                 const photoKey = `${ex.name}|${curVar}`;
-                const photo = exercisePhotos[photoKey];
+                const storedPhoto = exercisePhotos[photoKey];
+                const userPhoto = storedPhoto && storedPhoto !== NO_PHOTO ? storedPhoto : null;
+                const photo = storedPhoto === NO_PHOTO ? null : (userPhoto || DEFAULT_PHOTOS[ex.name]);
                 const isExpanded = (expandedCardId === index);
                 
                 const card = document.createElement('div');
@@ -434,11 +491,12 @@
                 card.id = 'card-' + index;
                 card.style.animationDelay = (index*45) + 'ms';
                 card.innerHTML = `
-                    <div class="card-header" onclick="toggleCard(${index})">
-                        <div class="health-left">
-                            <div class="variation-sub">${esc(curVar)}</div>
+                    <div class="card-header ${photo ? 'has-photo' : 'no-photo'}" ${photo ? `style="grid-template-columns:56px minmax(0,1fr) auto;"` : ''} onclick="toggleCard(${index})">
+                        ${photo ? `<img class="card-thumb" src="${photo}" alt="${esc(ex.name)}" title="View photo" loading="lazy" onclick="openPhotoViewer(${index}, event)">` : ''}
+                        <div class="card-main">
                             <div class="title">${esc(ex.name)}</div>
-                            <div class="warmup-label">${last?.warmup ? `Warmup: <b>${esc(last.warmup)}</b>` : 'Warmup: --'}</div>
+                            <div class="variation-sub">${esc(curVar)}</div>
+                            <div class="warmup-label">${last?.warmup && last.warmup!=='-' ? `Warm-up <b>${esc(last.warmup)} kg</b>` : 'Warm-up --'}</div>
                         </div>
                         <div class="health-right">
                             <div class="weight-value">${esc(last?.weight || '--')}<span class="weight-unit">kg</span></div>
@@ -459,52 +517,57 @@
                         </div>
 
                         <div class="input-grid">
-                            <div class="input-wrapper"><label>Working</label><input type="text" id="w-${index}" inputmode="decimal" placeholder="0"></div>
-                            <div class="input-wrapper"><label>Warmup</label><input type="text" id="rm-${index}" inputmode="decimal" placeholder="0"></div>
+                            <div class="input-wrapper"><label>Working weight</label><div class="stepper"><button type="button" aria-label="Decrease working weight" onclick="stepWeight('w-${index}',-0.5,'${escJs(last?.weight||'')}')">−</button><input type="text" id="w-${index}" inputmode="decimal" placeholder="${esc(last?.weight && last.weight!=='-' ? last.weight : '0')}"><button type="button" aria-label="Increase working weight" onclick="stepWeight('w-${index}',0.5,'${escJs(last?.weight||'')}')">+</button></div></div>
+                            <div class="input-wrapper"><label>Warm-up</label><div class="stepper"><button type="button" aria-label="Decrease warm-up" onclick="stepWeight('rm-${index}',-0.5,'${escJs(last?.warmup||'')}')">−</button><input type="text" id="rm-${index}" inputmode="decimal" placeholder="${esc(last?.warmup && last.warmup!=='-' ? last.warmup : '0')}"><button type="button" aria-label="Increase warm-up" onclick="stepWeight('rm-${index}',0.5,'${escJs(last?.warmup||'')}')">+</button></div></div>
                         </div>
                         <button class="btn-save" onclick="saveExercise('${escJs(ex.name)}', '${escJs(curVar)}', 'w-${index}', 'rm-${index}')">Save</button>
 
 
-                        ${(()=>{ const entries=history.filter(e=>e.exercise===ex.name && e.variation===curVar).slice(0,8);
-                            if(entries.length<2) return '';
-                            const pts=entries.slice().reverse().map(e=>parseFloat(e.weight)).filter(n=>!isNaN(n));
-                            let spark='';
-                            if(pts.length>1){ const mn=Math.min(...pts), mx=Math.max(...pts), rg=(mx-mn)||1;
-                                const coords=pts.map((v,i)=>`${(i/(pts.length-1))*100},${26-((v-mn)/rg)*22}`).join(' ');
-                                spark=`<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%;height:36px;margin:6px 0;"><polyline points="${coords}" fill="none" stroke="var(--text-secondary)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; }
-                            return `<div style="margin-top:14px;border-top:1px solid var(--border-color);padding-top:12px;">
-                                <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;">History</div>
-                                ${spark}
-                                ${entries.slice(0,5).map(e=>`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);padding:3px 0;"><span>${esc(e.date||'')}</span><span><b style="color:var(--text-primary);">${esc(e.weight)} kg</b>${e.warmup&&e.warmup!=='-'?` · warmup ${esc(e.warmup)}`:''}</span></div>`).join('')}
-                            </div>`; })()}
-                        <div class="photo-section">
-                            ${!photo ? `<div class="photo-btn" onclick="uploadPhoto('${escJs(ex.name)}', '${escJs(curVar)}')">${iconPhoto} Photo for ${esc(curVar)}</div>` : ''}
-                            <div class="photo-container ${photo ? 'has-photo' : ''}">
-                                ${photo ? `<img src="${photo}"><button class="photo-remove" onclick="removePhoto('${escJs(ex.name)}', '${escJs(curVar)}', event)">✕</button>` : ''}
-                            </div>
-                            <div class="bottom-actions">
+                        <div class="manage-section">
+                            <div class="manage-row">
                                 <button class="action-link-btn" onclick="editEx(${index}, event)">${iconEdit} Rename</button>
                                 <button class="action-link-btn" onclick="deleteEx(${index}, event)">${iconTrash} Delete</button>
+                                <button class="photo-menu-btn" type="button" title="Photo" aria-label="Photo actions" onclick="togglePhotoMenu(${index}, event)">${iconPhoto}</button>
+                                <div class="photo-menu" id="photo-menu-${index}">
+                                    ${photo ? `<button type="button" onclick="openPhotoViewer(${index}, event)">${iconEye} View photo</button>
+                                    <button type="button" onclick="closePhotoMenus(); uploadPhoto('${escJs(ex.name)}', '${escJs(curVar)}')">${iconPhoto} Replace photo</button>
+                                    <button type="button" class="danger" onclick="removePhoto('${escJs(ex.name)}', '${escJs(curVar)}', event)">${iconTrash} Delete photo</button>`
+                                    : `<button type="button" onclick="closePhotoMenus(); uploadPhoto('${escJs(ex.name)}', '${escJs(curVar)}')">${iconPhoto} Add photo</button>`}
+                                </div>
                             </div>
                         </div>
                     </div>
                 `;
                 container.appendChild(card);
             });
+            if(animate) cascadeIn();
         }
 
+        function cascadeIn(){
+            if(hasMotion()){
+                const cards=document.querySelectorAll('#app-content .card');
+                if(cards.length) Motion.animate(cards, { opacity:[0,1], y:[6,0] }, { delay: Motion.stagger ? Motion.stagger(.025) : 0, duration:.25, ease:EASE_DECEL });
+            }
+        }
         function saveExercise(name, curVar, wId, rmId) {
             const w = document.getElementById(wId).value.trim().replace(',','.');
             const rm = document.getElementById(rmId).value.trim().replace(',','.');
-            if (!w && !rm) return;
+            if (!w && !rm) { const c=document.querySelector('.card.expanded'); expandedCardId = null; if(c) animateBody(c, false, () => render()); else render(); return; }
             if ((w && isNaN(parseFloat(w))) || (rm && isNaN(parseFloat(rm)))) { alert('Weight must be a number'); return; }
             const h = JSON.parse(localStorage.getItem('gymHistory2')) || [];
             const last = h.find(e => e.exercise === name && e.variation === curVar);
             h.unshift({ exercise: name, variation: curVar, weight: w || last?.weight || '-', warmup: rm || last?.warmup || '-', date: new Date().toLocaleDateString() });
             localStorage.setItem('gymHistory2', JSON.stringify(h)); markDirty();
-            render();
+            const c=document.querySelector('.card.expanded'); expandedCardId = null;
+            if(c) animateBody(c, false, () => render()); else render();
         }
 
+        function stepWeight(id, delta, lastVal) {
+            const inp = document.getElementById(id);
+            const cur = parseFloat(String(inp.value).replace(',','.'));
+            const base = isNaN(cur) ? (parseFloat(lastVal) || 0) : cur;
+            inp.value = Math.max(0, Math.round((base + delta) * 10) / 10);
+        }
         async function addExercise() { const n = await askInput("Exercise Name:"); if (n) { workouts[currentWorkout].push({ name: n, variations: ["Default"] }); saveState(); } }
         async function editEx(i, e) { e.stopPropagation(); const old = workouts[currentWorkout][i].name; const n = await askInput("New Name:", old); if (n && n!==old) {
             workouts[currentWorkout][i].name = n;
@@ -516,7 +579,7 @@
             if(activeVars[old]){ activeVars[n]=activeVars[old]; delete activeVars[old]; }
             saveState(); } }
         async function deleteEx(i, e) { e.stopPropagation(); if (await askConfirm("Delete?")) { workouts[currentWorkout].splice(i, 1); saveState(); } }
-        function removePhoto(ex, vr, e) { e.stopPropagation(); delete exercisePhotos[`${ex}|${vr}`]; localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos)); markDirty(); render(); }
+        function removePhoto(ex, vr, e) { e.stopPropagation(); exercisePhotos[`${ex}|${vr}`] = NO_PHOTO; localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos)); markDirty(); render(); }
         function saveState() { 
             localStorage.setItem('customWorkouts', JSON.stringify(workouts)); 
             localStorage.setItem('activeVars', JSON.stringify(activeVars)); markDirty();
@@ -529,7 +592,7 @@
         const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6a2N4amxsa213ZW53Y2d4bHVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDY1NjIsImV4cCI6MjExMzAyMjU2Mn0.QSr_baZQeYsStWFr2Hu85Kek2B4GqWV-hRRKoLDYNxI';
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
         let sbUser = null, syncTimer = null;
-        const SYNC_KEYS = ['customWorkouts','exercisePhotos','activeVars','gymHistory2','gymNotes','theme'];
+        const SYNC_KEYS = ['customWorkouts','exercisePhotos','activeVars','gymHistory2','gymNotes'];
         function collectState(){ const d={}; SYNC_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!==null) d[k]=v; }); return d; }
         function applyState(d){ SYNC_KEYS.forEach(k=>{ if(d && d[k]!==undefined && d[k]!==null) localStorage.setItem(k,d[k]); });
             workouts = JSON.parse(localStorage.getItem('customWorkouts')) || workouts;
@@ -552,31 +615,48 @@
                 applyState(data.data); localStorage.setItem('gymUpdatedAt', data.updated_at);
             } else if(new Date(localTs) > new Date(data.updated_at)){ await pushState(); }
             setSyncStatus('Synced'); }
-        function setSyncStatus(t){ const b=document.getElementById('sync-btn'); if(b) b.title='Sync: '+t; }
+        function setSyncStatus(t){ const b=document.getElementById('account-btn'); if(b){ b.title=sbUser?('Sync: '+t+' (long-press to sign out)'):'Sign in with Google'; b.setAttribute('aria-label',b.title); } }
         async function syncLogin(){ if(!sb) return alert('Supabase not loaded');
             const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } });
             if(error){ const email = prompt('Google login failed ('+error.message+'). Email for login link:'); if(!email) return;
                 const r = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href.split('#')[0] } });
                 alert(r.error ? r.error.message : 'Check your email and tap the login link'); } }
         async function syncLogout(){ if(!(await askConfirm('Sign out of sync?'))) return; if(sb) await sb.auth.signOut(); sbUser=null; updateSyncBtn(); setSyncStatus('Local only'); }
-        const iconGoogle = `<span style="font-size:17px;font-weight:800;line-height:1;">G</span>`;
-        function toggleSettings(e){ e.stopPropagation(); const m=document.getElementById('settings-menu');
-            const open=m.style.display!=='block'; m.style.display=open?'block':'none';
-            if(open){ m.style.animation='modalIn .2s ease both'; } }
-        document.addEventListener('click',e=>{ const m=document.getElementById('settings-menu');
-            if(m && m.style.display==='block' && !m.contains(e.target)) m.style.display='none'; });
-        function updateSyncBtn(){ const acc=document.getElementById('settings-account'); if(!acc) return;
+        const iconAccount = `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`;
+        let accountLongPressTimer=null, accountLongPressed=false;
+        async function accountTap(e){ e.stopPropagation(); if(accountLongPressed){ accountLongPressed=false; return; }
+            if(!sbUser){ syncLogin(); return; }
+            const b=document.getElementById('account-btn'); if(b) b.classList.add('syncing');
+            try{ await pullState(); } finally { if(b) b.classList.remove('syncing'); } }
+        function updateSyncBtn(){
             const avatar = sbUser?.user_metadata?.avatar_url;
-            if(sbUser){
-                acc.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;">${avatar?`<img src="${esc(avatar)}" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;">`:`<span style="font-size:20px;font-weight:800;">G</span>`}<div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sbUser.user_metadata?.full_name||'Google account')}</div><div style="font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(sbUser.email||'')}</div></div><button onclick="syncLogout()" title="Sign out" style="background:none;color:var(--text-muted);cursor:pointer;padding:6px;display:flex;flex-shrink:0;"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`;
-            } else {
-                acc.innerHTML=`<button onclick="syncLogin()" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 12px;background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;text-align:left;border-radius:12px;"><span style="font-size:17px;font-weight:800;width:24px;text-align:center;line-height:1;">G</span><span>Sign in with Google</span></button>`;
-            } }
+            const accountBtn=document.getElementById('account-btn'); if(!accountBtn) return;
+            accountBtn.title=sbUser?'Sync now (long-press to sign out)':'Sign in with Google';
+            accountBtn.setAttribute('aria-label',accountBtn.title);
+            accountBtn.innerHTML=(sbUser&&avatar)?`<img src="${esc(avatar)}" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;">`:iconAccount;
+            accountBtn.style.padding=(sbUser&&avatar)?'0':'9px';
+            accountBtn.onpointerdown=()=>{ accountLongPressed=false; clearTimeout(accountLongPressTimer);
+                accountLongPressTimer=setTimeout(()=>{ if(sbUser){ accountLongPressed=true; syncLogout(); } },650); };
+            accountBtn.onpointerup=accountBtn.onpointerleave=accountBtn.onpointercancel=()=>clearTimeout(accountLongPressTimer);
+        }
         if(sb){ sb.auth.getSession().then(async ({data})=>{ sbUser = data.session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
             sb.auth.onAuthStateChange(async (_e, session)=>{ sbUser = session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
             window.addEventListener('online', schedulePush); }
 
         initApp(); render(true); updateSyncBtn();
+        if(hasMotion() && Motion.press){
+            // Press: scale .95 down (spring .12, bounce 0),
+            // release to 1 (spring .2, bounce .2). Save + wide main buttons.
+            Motion.press('.btn-save, .action-link-btn, .ask-btn', (el) => {
+                Motion.animate(el, { scale:.95 }, { type:'spring', visualDuration:.12, bounce:0 });
+                return () => Motion.animate(el, { scale:1 }, { type:'spring', visualDuration:.2, bounce:.2 });
+            });
+            // Small controls stay quieter at .98.
+            Motion.press('.var-chip, .tab, .btn-control, .stepper button, .photo-menu-btn, .photo-menu button', (el) => {
+                Motion.animate(el, { scale:.98 }, { type:'spring', visualDuration:.12, bounce:0 });
+                return () => Motion.animate(el, { scale:1 }, { type:'spring', visualDuration:.18, bounce:0 });
+            });
+        }
     </script>
 </body>
 </html>
