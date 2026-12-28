@@ -118,6 +118,7 @@
             <div class="header-actions">
                 <button class="icon-btn" onclick="toggleNotes()" id="notes-btn"></button>
                 <button class="icon-btn" id="account-btn" title="Account" aria-label="Account" onclick="accountTap(event)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></button>
+                <button class="icon-btn" id="signout-btn" title="Sign out" aria-label="Sign out" style="display:none" onclick="syncLogout(event)"><svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
             </div>
         </div>
 
@@ -615,29 +616,27 @@
                 applyState(data.data); localStorage.setItem('gymUpdatedAt', data.updated_at);
             } else if(new Date(localTs) > new Date(data.updated_at)){ await pushState(); }
             setSyncStatus('Synced'); }
-        function setSyncStatus(t){ const b=document.getElementById('account-btn'); if(b){ b.title=sbUser?('Sync: '+t+' (long-press to sign out)'):'Sign in with Google'; b.setAttribute('aria-label',b.title); } }
+        function setSyncStatus(t){ const b=document.getElementById('account-btn'); if(b){ b.title=sbUser?('Sync: '+t):'Sign in with Google'; b.setAttribute('aria-label',b.title); } }
         async function syncLogin(){ if(!sb) return alert('Supabase not loaded');
             const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } });
             if(error){ const email = prompt('Google login failed ('+error.message+'). Email for login link:'); if(!email) return;
                 const r = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href.split('#')[0] } });
                 alert(r.error ? r.error.message : 'Check your email and tap the login link'); } }
-        async function syncLogout(){ if(!(await askConfirm('Sign out of sync?'))) return; if(sb) await sb.auth.signOut(); sbUser=null; updateSyncBtn(); setSyncStatus('Local only'); }
+        async function syncLogout(e){ if(e) e.stopPropagation(); if(!(await askConfirm('Sign out of sync?'))) return; if(sb) await sb.auth.signOut(); sbUser=null; updateSyncBtn(); setSyncStatus('Local only'); }
         const iconAccount = `<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`;
-        let accountLongPressTimer=null, accountLongPressed=false;
-        async function accountTap(e){ e.stopPropagation(); if(accountLongPressed){ accountLongPressed=false; return; }
+        async function accountTap(e){ e.stopPropagation();
             if(!sbUser){ syncLogin(); return; }
             const b=document.getElementById('account-btn'); if(b) b.classList.add('syncing');
             try{ await pullState(); } finally { if(b) b.classList.remove('syncing'); } }
         function updateSyncBtn(){
             const avatar = sbUser?.user_metadata?.avatar_url;
             const accountBtn=document.getElementById('account-btn'); if(!accountBtn) return;
-            accountBtn.title=sbUser?'Sync now (long-press to sign out)':'Sign in with Google';
+            accountBtn.title=sbUser?'Sync now':'Sign in with Google';
             accountBtn.setAttribute('aria-label',accountBtn.title);
             accountBtn.innerHTML=(sbUser&&avatar)?`<img src="${esc(avatar)}" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;">`:iconAccount;
             accountBtn.style.padding=(sbUser&&avatar)?'0':'9px';
-            accountBtn.onpointerdown=()=>{ accountLongPressed=false; clearTimeout(accountLongPressTimer);
-                accountLongPressTimer=setTimeout(()=>{ if(sbUser){ accountLongPressed=true; syncLogout(); } },650); };
-            accountBtn.onpointerup=accountBtn.onpointerleave=accountBtn.onpointercancel=()=>clearTimeout(accountLongPressTimer);
+            const signOutBtn=document.getElementById('signout-btn');
+            if(signOutBtn) signOutBtn.style.display=sbUser?'flex':'none';
         }
         if(sb){ sb.auth.getSession().then(async ({data})=>{ sbUser = data.session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
             sb.auth.onAuthStateChange(async (_e, session)=>{ sbUser = session?.user || null; updateSyncBtn(); if(sbUser) await pullState(); });
