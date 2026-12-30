@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon.svg" width="84" alt="Gym Diary icon">
+<img src="assets/logo-rounded.svg" width="84" alt="Gym Diary icon">
 
 # Gym Diary
 
@@ -119,7 +119,7 @@ gym-diary/
 ├── icon.svg        app icon
 ├── motion*.js      animation library, bundled
 ├── photos/         default exercise photos
-└── assets/         README screenshots
+└── assets/         README screenshots and rounded logo
 ```
 
 ## Status
