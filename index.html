@@ -54,9 +54,6 @@
         .tab.active{background:var(--seg-on);color:var(--text)}
         .tab-add{flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--muted);cursor:pointer}
         .tab-add .icon{width:18px;height:18px}
-        .sets-wrapper{grid-column:1/-1}
-        .sets-input{width:100%;height:48px;background:var(--surface2);border:0;outline:none;border-radius:12px;color:var(--text);text-align:center;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;padding:0 12px;-webkit-user-select:text;user-select:text;font-family:inherit}
-        .sets-input::placeholder{color:var(--muted);font-weight:650}
         .card{background:var(--surface);border-radius:18px;margin-bottom:10px;overflow:hidden}
         .card-header{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;min-height:84px;cursor:pointer;transition:opacity .15s ease}
         .card-header:active{opacity:.75}
@@ -601,6 +598,7 @@
                 const userPhoto = storedPhoto && storedPhoto !== NO_PHOTO ? storedPhoto : null;
                 const photo = storedPhoto === NO_PHOTO ? null : (userPhoto || DEFAULT_PHOTOS[ex.name]);
                 const isExpanded = (expandedCardId === index);
+                const srParsed = parseSetsReps(last?.setsReps);
                 
                 const card = document.createElement('div');
                 card.className = `card ${isExpanded ? 'expanded' : ''}`;
@@ -635,9 +633,10 @@
                         <div class="input-grid">
                             <div class="input-wrapper"><label>Working weight</label><div class="stepper"><button type="button" aria-label="Decrease working weight" onclick="stepWeight('w-${index}',-0.5,'${escJs(last?.weight||'')}')">−</button><input type="text" id="w-${index}" inputmode="decimal" placeholder="${esc(last?.weight && last.weight!=='-' ? last.weight : '0')}"><button type="button" aria-label="Increase working weight" onclick="stepWeight('w-${index}',0.5,'${escJs(last?.weight||'')}')">+</button></div></div>
                             <div class="input-wrapper"><label>Warm-up</label><div class="stepper"><button type="button" aria-label="Decrease warm-up" onclick="stepWeight('rm-${index}',-0.5,'${escJs(last?.warmup||'')}')">−</button><input type="text" id="rm-${index}" inputmode="decimal" placeholder="${esc(last?.warmup && last.warmup!=='-' ? last.warmup : '0')}"><button type="button" aria-label="Increase warm-up" onclick="stepWeight('rm-${index}',0.5,'${escJs(last?.warmup||'')}')">+</button></div></div>
-                            <div class="input-wrapper sets-wrapper"><label>Sets × Reps (optional)</label><input class="sets-input" type="text" id="sr-${index}" inputmode="text" autocomplete="off" placeholder="${esc(last?.setsReps || '3×10')}" aria-label="Sets and reps, for example 3 by 10"></div>
+                            <div class="input-wrapper"><label>Sets</label><div class="stepper"><button type="button" aria-label="Decrease sets" onclick="stepCount('sets-${index}',-1,${srParsed.sets})">−</button><input type="text" id="sets-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.sets}" aria-label="Sets"><button type="button" aria-label="Increase sets" onclick="stepCount('sets-${index}',1,${srParsed.sets})">+</button></div></div>
+                            <div class="input-wrapper"><label>Reps</label><div class="stepper"><button type="button" aria-label="Decrease reps" onclick="stepCount('reps-${index}',-1,${srParsed.reps})">−</button><input type="text" id="reps-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.reps}" aria-label="Reps"><button type="button" aria-label="Increase reps" onclick="stepCount('reps-${index}',1,${srParsed.reps})">+</button></div></div>
                         </div>
-                        <button class="btn-save" onclick="saveExercise('${escJs(ex.name)}', '${escJs(curVar)}', 'w-${index}', 'rm-${index}', 'sr-${index}')">Save</button>
+                        <button class="btn-save" onclick="saveExercise('${escJs(ex.name)}', '${escJs(curVar)}', 'w-${index}', 'rm-${index}', 'sets-${index}', 'reps-${index}')">Save</button>
 
 
                         <div class="manage-section">
@@ -666,19 +665,36 @@
                 if(cards.length) Motion.animate(cards, { opacity:[0,1], y:[6,0] }, { delay: Motion.stagger ? Motion.stagger(.025) : 0, duration:.25, ease:EASE_DECEL });
             }
         }
-        function normalizeSetsReps(raw){
-            const v = String(raw || '').trim().replace(/\s+/g,'');
-            if(!v) return '';
-            const m = v.match(/^(\d{1,2})[x×*](\d{1,3}(?:-\d{1,3})?|amrap)$/i);
-            if(!m) return null;
-            return m[1] + '×' + m[2].toUpperCase();
+        function parseSetsReps(raw){
+            const nums = String(raw || '').match(/\d+/g) || [];
+            return { sets: nums[0] ? Math.min(99, parseInt(nums[0],10)) : 3,
+                     reps: nums[1] ? Math.min(999, parseInt(nums[1],10)) : 10 };
         }
-        function saveExercise(name, curVar, wId, rmId, srId) {
+        function readSetsReps(setsRaw, repsRaw, lastRaw){
+            // Tolerant: "3", "3x10", "3х10" (Cyrillic), "3*10", "3 10" all work. Never rejects.
+            const sNums = String(setsRaw || '').match(/\d+/g) || [];
+            const rNums = String(repsRaw || '').match(/\d+/g) || [];
+            if(!sNums.length && !rNums.length) return '';
+            const last = parseSetsReps(lastRaw);
+            let sets, reps;
+            if(sNums.length >= 2 && !rNums.length){ sets = +sNums[0]; reps = +sNums[1]; }
+            else if(rNums.length >= 2 && !sNums.length){ sets = +rNums[0]; reps = +rNums[1]; }
+            else { sets = sNums.length ? +sNums[0] : last.sets; reps = rNums.length ? +rNums[0] : last.reps; }
+            sets = Math.max(1, Math.min(99, sets)); reps = Math.max(1, Math.min(999, reps));
+            return sets + '×' + reps;
+        }
+        function stepCount(id, delta, lastVal) {
+            const inp = document.getElementById(id);
+            const cur = parseInt(String(inp.value).match(/\d+/)?.[0], 10);
+            const base = isNaN(cur) ? (lastVal || 0) : cur;
+            inp.value = Math.max(1, base + delta);
+        }
+        function saveExercise(name, curVar, wId, rmId, setsId, repsId) {
             const w = document.getElementById(wId).value.trim().replace(',','.');
             const rm = document.getElementById(rmId).value.trim().replace(',','.');
-            const srRaw = srId ? document.getElementById(srId).value : '';
-            const sr = normalizeSetsReps(srRaw);
-            if (sr === null) { alert('Sets × Reps: use a format like 3×10'); return; }
+            const h0 = JSON.parse(localStorage.getItem('gymHistory2')) || [];
+            const last0 = h0.find(e => e.exercise === name && e.variation === curVar);
+            const sr = readSetsReps(setsId ? document.getElementById(setsId).value : '', repsId ? document.getElementById(repsId).value : '', last0?.setsReps);
             if (!w && !rm && !sr) { const c=document.querySelector('.card.expanded'); expandedCardId = null; if(c) animateBody(c, false, () => render()); else render(); return; }
             if ((w && isNaN(parseFloat(w))) || (rm && isNaN(parseFloat(rm)))) { alert('Weight must be a number'); return; }
             const h = JSON.parse(localStorage.getItem('gymHistory2')) || [];
