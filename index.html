@@ -83,7 +83,7 @@
         .stepper button{height:48px;border-radius:12px;background:var(--surface2);font-size:22px;font-weight:700;color:var(--text)}
         .stepper input{width:100%;min-width:0;background:none;border:0;outline:none;color:var(--text);text-align:center;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;padding:0;-webkit-user-select:text;user-select:text;font-family:inherit}
         .stepper input::placeholder{color:var(--muted)}
-        .sr-toggle{width:100%;display:flex;align-items:center;gap:10px;background:none;border-radius:0;padding:14px 2px 4px;margin-top:4px;text-align:left;cursor:pointer}
+        .sr-toggle{width:100%;display:flex;align-items:center;gap:10px;background:none;border-radius:0;padding:10px 2px 0;margin-top:0;text-align:left;cursor:pointer}
         .sr-toggle-label{color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
         .sr-toggle-value{margin-left:auto;color:var(--icon);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
         .sr-chevron{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .25s ease}
@@ -91,7 +91,7 @@
         .sr-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .2s ease}
         .sr-panel>*{overflow:hidden;min-height:0}
         .sr-panel.open{grid-template-rows:1fr;opacity:1}
-        .sr-panel .input-grid{margin-top:10px}
+        .sr-panel .input-grid{margin-top:2px}
         .btn-save{width:100%;min-height:56px;border-radius:15px;background:var(--save-bg);color:var(--save-text);font-weight:850;font-size:15px;cursor:pointer;margin-top:12px}
         .manage-section{margin-top:10px}
         .manage-row{display:grid;grid-template-columns:1fr 1fr 52px;gap:10px;position:relative}
@@ -650,7 +650,7 @@
                             <div class="input-wrapper"><label>Working weight</label><div class="stepper"><button type="button" aria-label="Decrease working weight" onclick="stepWeight('w-${index}',-0.5,'${escJs(last?.weight||'')}')">−</button><input type="text" id="w-${index}" inputmode="decimal" placeholder="${esc(last?.weight && last.weight!=='-' ? last.weight : '0')}"><button type="button" aria-label="Increase working weight" onclick="stepWeight('w-${index}',0.5,'${escJs(last?.weight||'')}')">+</button></div></div>
                             <div class="input-wrapper"><label>Warm-up</label><div class="stepper"><button type="button" aria-label="Decrease warm-up" onclick="stepWeight('rm-${index}',-0.5,'${escJs(last?.warmup||'')}')">−</button><input type="text" id="rm-${index}" inputmode="decimal" placeholder="${esc(last?.warmup && last.warmup!=='-' ? last.warmup : '0')}"><button type="button" aria-label="Increase warm-up" onclick="stepWeight('rm-${index}',0.5,'${escJs(last?.warmup||'')}')">+</button></div></div>
                         </div>
-                        <button type="button" class="sr-toggle" id="sr-toggle-${index}" aria-expanded="false" aria-controls="sr-panel-${index}" onclick="toggleSetsReps(${index}, event)"><span class="sr-toggle-label">Sets × Reps (optional)</span><span class="sr-toggle-value">${last?.setsReps ? esc(last.setsReps) : '—'}</span><svg class="sr-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                        <button type="button" class="sr-toggle" id="sr-toggle-${index}" aria-expanded="false" aria-controls="sr-panel-${index}" onclick="toggleSetsReps(${index}, event)"><span class="sr-toggle-label">Sets × Reps</span><span class="sr-toggle-value">${last?.setsReps ? esc(last.setsReps) : 'Add'}</span><svg class="sr-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                         <div class="sr-panel" id="sr-panel-${index}"><div>
                             <div class="input-grid">
                                 <div class="input-wrapper"><label>Sets</label><div class="stepper"><button type="button" aria-label="Decrease sets" onclick="stepCount('sets-${index}',-1,${srParsed.sets})">−</button><input type="text" id="sets-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.sets}" aria-label="Sets"><button type="button" aria-label="Increase sets" onclick="stepCount('sets-${index}',1,${srParsed.sets})">+</button></div></div>
