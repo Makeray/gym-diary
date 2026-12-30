@@ -1,6 +1,6 @@
 # Gym Diary
 
-Minimal workout log PWA: dynamic workout tabs (add with +, long-press a tab to rename/delete), exercise variations, working and warm-up weights, optional sets and reps steppers, exercise photos, notes, and optional Google sign-in sync via Supabase.
+Minimal workout log PWA: dynamic workout tabs (add with +, long-press a tab to rename/delete), exercise variations, working and warm-up weights, optional sets and reps steppers behind a collapsible toggle, exercise photos, notes, and optional Google sign-in sync via Supabase.
 
 Live: https://workout3-xi.vercel.app
 

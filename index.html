@@ -55,17 +55,19 @@
         .tab-add{flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--muted);cursor:pointer}
         .tab-add .icon{width:18px;height:18px}
         .card{background:var(--surface);border-radius:18px;margin-bottom:10px;overflow:hidden}
-        .card-header{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;min-height:84px;cursor:pointer;transition:opacity .15s ease}
+        .card-header{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;min-height:88px;cursor:pointer;transition:opacity .15s ease}
         .card-header:active{opacity:.75}
         .card-main{min-width:0}
-        .health-right{min-width:max-content}
-        .card-thumb{width:56px;height:56px;object-fit:cover;border-radius:13px;display:block;background:var(--surface2);cursor:zoom-in}
-        .title{font-size:16px;font-weight:750;line-height:1.2;overflow-wrap:break-word}
-        .variation-sub{font-size:12px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
-        .warmup-label{font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap}
-        .warmup-label b{color:var(--icon);font-weight:700}
-        .weight-value{font-size:28px;font-weight:850;letter-spacing:-.8px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
-        .weight-unit{font-size:14px;color:var(--muted);font-weight:650;margin-left:2px}
+        .health-right{min-width:max-content;text-align:right}
+        .card-thumb{width:60px;height:60px;object-fit:cover;border-radius:14px;display:block;background:var(--surface2);cursor:zoom-in}
+        .title{font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .variation-sub{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+        .meta-chip{display:inline-flex;align-items:center;gap:5px;background:var(--control);border-radius:999px;padding:5px 9px;font-size:12px;line-height:1;color:var(--muted);white-space:nowrap}
+        .meta-chip b{color:var(--icon);font-weight:750;font-variant-numeric:tabular-nums}
+        .weight-value{font-size:32px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
+        .weight-unit{font-size:13px;color:var(--muted);font-weight:650;margin-left:2px;letter-spacing:0}
+        .weight-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:5px}
         .card-body{display:grid;grid-template-rows:0fr;opacity:0;padding:0 14px;border-top:1px solid transparent}
         .card-body>*{overflow:hidden;min-height:0}
         .card.expanded .card-body{grid-template-rows:1fr;opacity:1;padding-top:14px;padding-bottom:14px;border-top-color:var(--border)}
@@ -81,6 +83,15 @@
         .stepper button{height:48px;border-radius:12px;background:var(--surface2);font-size:22px;font-weight:700;color:var(--text)}
         .stepper input{width:100%;min-width:0;background:none;border:0;outline:none;color:var(--text);text-align:center;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;padding:0;-webkit-user-select:text;user-select:text;font-family:inherit}
         .stepper input::placeholder{color:var(--muted)}
+        .sr-toggle{width:100%;display:flex;align-items:center;gap:10px;background:none;border-radius:0;padding:14px 2px 4px;margin-top:4px;text-align:left;cursor:pointer}
+        .sr-toggle-label{color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+        .sr-toggle-value{margin-left:auto;color:var(--icon);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+        .sr-chevron{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .25s ease}
+        .sr-toggle.open .sr-chevron{transform:rotate(180deg)}
+        .sr-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .2s ease}
+        .sr-panel>*{overflow:hidden;min-height:0}
+        .sr-panel.open{grid-template-rows:1fr;opacity:1}
+        .sr-panel .input-grid{margin-top:10px}
         .btn-save{width:100%;min-height:56px;border-radius:15px;background:var(--save-bg);color:var(--save-text);font-weight:850;font-size:15px;cursor:pointer;margin-top:12px}
         .manage-section{margin-top:10px}
         .manage-row{display:grid;grid-template-columns:1fr 1fr 52px;gap:10px;position:relative}
@@ -114,7 +125,7 @@
         body.no-motion #app-content.animate-in .card{animation:cardIn .3s ease both}
         @keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
         body.no-motion .modal-overlay[style*="flex"] .modal-content{animation:modalIn .22s ease both}
-        @media(max-width:400px){.weight-value{font-size:24px}.card-header.has-photo{grid-template-columns:48px minmax(0,1fr) auto!important}.card-thumb{width:48px;height:48px}}
+        @media(max-width:400px){.weight-value{font-size:28px}.card-header{padding:14px;gap:12px}.card-header.has-photo{grid-template-columns:52px minmax(0,1fr) auto!important}.card-thumb{width:52px;height:52px}.title{font-size:17px}}
         @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     </style>
 </head>
@@ -599,21 +610,26 @@
                 const photo = storedPhoto === NO_PHOTO ? null : (userPhoto || DEFAULT_PHOTOS[ex.name]);
                 const isExpanded = (expandedCardId === index);
                 const srParsed = parseSetsReps(last?.setsReps);
+                const metaChips = [
+                    last?.warmup && last.warmup!=='-' ? `<span class="meta-chip">Warm-up <b>${esc(last.warmup)} kg</b></span>` : '',
+                    last?.setsReps ? `<span class="meta-chip"><b>${esc(last.setsReps)}</b></span>` : ''
+                ].join('');
                 
                 const card = document.createElement('div');
                 card.className = `card ${isExpanded ? 'expanded' : ''}`;
                 card.id = 'card-' + index;
                 card.style.animationDelay = (index*45) + 'ms';
                 card.innerHTML = `
-                    <div class="card-header ${photo ? 'has-photo' : 'no-photo'}" ${photo ? `style="grid-template-columns:56px minmax(0,1fr) auto;"` : ''} onclick="toggleCard(${index})">
+                    <div class="card-header ${photo ? 'has-photo' : 'no-photo'}" ${photo ? `style="grid-template-columns:60px minmax(0,1fr) auto;"` : ''} onclick="toggleCard(${index})">
                         ${photo ? `<img class="card-thumb" src="${photo}" alt="${esc(ex.name)}" title="View photo" loading="lazy" onclick="openPhotoViewer(${index}, event)">` : ''}
                         <div class="card-main">
                             <div class="title">${esc(ex.name)}</div>
                             <div class="variation-sub">${esc(curVar)}</div>
-                            <div class="warmup-label">${last?.warmup && last.warmup!=='-' ? `Warm-up <b>${esc(last.warmup)} kg</b>` : 'Warm-up --'}${last?.setsReps ? ` · <b>${esc(last.setsReps)}</b>` : ''}</div>
+                            ${metaChips ? `<div class="meta-row">${metaChips}</div>` : ''}
                         </div>
                         <div class="health-right">
                             <div class="weight-value">${esc(last?.weight || '--')}<span class="weight-unit">kg</span></div>
+                            <div class="weight-label">Working</div>
                         </div>
                     </div>
                     <div class="card-body"><div>
@@ -633,9 +649,14 @@
                         <div class="input-grid">
                             <div class="input-wrapper"><label>Working weight</label><div class="stepper"><button type="button" aria-label="Decrease working weight" onclick="stepWeight('w-${index}',-0.5,'${escJs(last?.weight||'')}')">−</button><input type="text" id="w-${index}" inputmode="decimal" placeholder="${esc(last?.weight && last.weight!=='-' ? last.weight : '0')}"><button type="button" aria-label="Increase working weight" onclick="stepWeight('w-${index}',0.5,'${escJs(last?.weight||'')}')">+</button></div></div>
                             <div class="input-wrapper"><label>Warm-up</label><div class="stepper"><button type="button" aria-label="Decrease warm-up" onclick="stepWeight('rm-${index}',-0.5,'${escJs(last?.warmup||'')}')">−</button><input type="text" id="rm-${index}" inputmode="decimal" placeholder="${esc(last?.warmup && last.warmup!=='-' ? last.warmup : '0')}"><button type="button" aria-label="Increase warm-up" onclick="stepWeight('rm-${index}',0.5,'${escJs(last?.warmup||'')}')">+</button></div></div>
-                            <div class="input-wrapper"><label>Sets</label><div class="stepper"><button type="button" aria-label="Decrease sets" onclick="stepCount('sets-${index}',-1,${srParsed.sets})">−</button><input type="text" id="sets-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.sets}" aria-label="Sets"><button type="button" aria-label="Increase sets" onclick="stepCount('sets-${index}',1,${srParsed.sets})">+</button></div></div>
-                            <div class="input-wrapper"><label>Reps</label><div class="stepper"><button type="button" aria-label="Decrease reps" onclick="stepCount('reps-${index}',-1,${srParsed.reps})">−</button><input type="text" id="reps-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.reps}" aria-label="Reps"><button type="button" aria-label="Increase reps" onclick="stepCount('reps-${index}',1,${srParsed.reps})">+</button></div></div>
                         </div>
+                        <button type="button" class="sr-toggle" id="sr-toggle-${index}" aria-expanded="false" aria-controls="sr-panel-${index}" onclick="toggleSetsReps(${index}, event)"><span class="sr-toggle-label">Sets × Reps (optional)</span><span class="sr-toggle-value">${last?.setsReps ? esc(last.setsReps) : '—'}</span><svg class="sr-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                        <div class="sr-panel" id="sr-panel-${index}"><div>
+                            <div class="input-grid">
+                                <div class="input-wrapper"><label>Sets</label><div class="stepper"><button type="button" aria-label="Decrease sets" onclick="stepCount('sets-${index}',-1,${srParsed.sets})">−</button><input type="text" id="sets-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.sets}" aria-label="Sets"><button type="button" aria-label="Increase sets" onclick="stepCount('sets-${index}',1,${srParsed.sets})">+</button></div></div>
+                                <div class="input-wrapper"><label>Reps</label><div class="stepper"><button type="button" aria-label="Decrease reps" onclick="stepCount('reps-${index}',-1,${srParsed.reps})">−</button><input type="text" id="reps-${index}" inputmode="numeric" autocomplete="off" placeholder="${srParsed.reps}" aria-label="Reps"><button type="button" aria-label="Increase reps" onclick="stepCount('reps-${index}',1,${srParsed.reps})">+</button></div></div>
+                            </div>
+                        </div></div>
                         <button class="btn-save" onclick="saveExercise('${escJs(ex.name)}', '${escJs(curVar)}', 'w-${index}', 'rm-${index}', 'sets-${index}', 'reps-${index}')">Save</button>
 
 
@@ -682,6 +703,15 @@
             else { sets = sNums.length ? +sNums[0] : last.sets; reps = rNums.length ? +rNums[0] : last.reps; }
             sets = Math.max(1, Math.min(99, sets)); reps = Math.max(1, Math.min(999, reps));
             return sets + '×' + reps;
+        }
+        function toggleSetsReps(index, e) {
+            if(e) e.stopPropagation();
+            const panel = document.getElementById('sr-panel-' + index);
+            const btn = document.getElementById('sr-toggle-' + index);
+            if(!panel || !btn) return;
+            const open = panel.classList.toggle('open');
+            btn.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
         }
         function stepCount(id, delta, lastVal) {
             const inp = document.getElementById(id);
@@ -804,7 +834,7 @@
                 return () => Motion.animate(el, { scale:1 }, { type:'spring', visualDuration:.2, bounce:.2 });
             });
             // Small controls stay quieter at .98.
-            Motion.press('.var-chip, .tab, .tab-add, .btn-control, .stepper button, .photo-menu-btn, .photo-menu button', (el) => {
+            Motion.press('.var-chip, .tab, .tab-add, .btn-control, .stepper button, .photo-menu-btn, .photo-menu button, .sr-toggle', (el) => {
                 Motion.animate(el, { scale:.98 }, { type:'spring', visualDuration:.12, bounce:0 });
                 return () => Motion.animate(el, { scale:1 }, { type:'spring', visualDuration:.18, bounce:0 });
             });
