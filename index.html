@@ -48,9 +48,15 @@
         .account-menu button{width:100%;background:none;color:var(--text);text-align:left;padding:12px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer}
         .account-menu button:active{background:var(--control)}
         .account-menu button.danger{color:var(--danger)}
-        .tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:20px}
-        .tab{flex:1;text-align:center;padding:10px 0;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;transition:background .25s ease,color .25s ease}
+        .tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+        .tabs::-webkit-scrollbar{display:none}
+        .tab{flex:1 0 auto;text-align:center;padding:10px 14px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;transition:background .25s ease,color .25s ease;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
         .tab.active{background:var(--seg-on);color:var(--text)}
+        .tab-add{flex:0 0 42px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--muted);cursor:pointer}
+        .tab-add .icon{width:18px;height:18px}
+        .sets-wrapper{grid-column:1/-1}
+        .sets-input{width:100%;height:48px;background:var(--surface2);border:0;outline:none;border-radius:12px;color:var(--text);text-align:center;font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;padding:0 12px;-webkit-user-select:text;user-select:text;font-family:inherit}
+        .sets-input::placeholder{color:var(--muted);font-weight:650}
         .card{background:var(--surface);border-radius:18px;margin-bottom:10px;overflow:hidden}
         .card-header{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;min-height:84px;cursor:pointer;transition:opacity .15s ease}
         .card-header:active{opacity:.75}
@@ -131,10 +137,7 @@
         </div>
 
         <div id="workout-view">
-            <div class="tabs">
-                <div class="tab active" onclick="switchWorkout('A', this)">Workout A</div>
-                <div class="tab" onclick="switchWorkout('B', this)">Workout B</div>
-            </div>
+            <div class="tabs" id="workout-tabs" role="tablist" aria-label="Workouts"></div>
 
             <div id="app-content"></div>
             
@@ -223,8 +226,37 @@
         let exercisePhotos = JSON.parse(localStorage.getItem('exercisePhotos')) || {};
         const NO_PHOTO = '__no_photo__';
         const DEFAULT_PHOTOS = {"Bench Press":"photos/bench-press.jpg","Pull-Ups":"photos/pull-ups.jpg","Squat":"photos/squat.jpg","Overhead Press":"photos/overhead-press.jpg","Incline Dumbbell Press":"photos/incline-dumbbell-press.jpg","Cable Fly":"photos/cable-fly.jpg","Triceps Pushdown":"photos/triceps-pushdown.jpg","Lateral Raise":"photos/lateral-raise.jpg","Deadlift":"photos/deadlift.jpg","Barbell Row":"photos/barbell-row.jpg","Leg Press":"photos/leg-press.jpg","Dips":"photos/dips.jpg","Lat Pulldown":"photos/lat-pulldown.jpg","Leg Curl":"photos/leg-curl.jpg","Biceps Curl":"photos/biceps-curl.jpg","Calf Raise":"photos/calf-raise.jpg"}; 
-        let activeVars = JSON.parse(localStorage.getItem('activeVars')) || {}; 
-        let currentWorkout = 'A';
+        let activeVars = JSON.parse(localStorage.getItem('activeVars')) || {};
+        // Dynamic workout tabs. Legacy data is {A:[...], B:[...]} in
+        // customWorkouts; migration only adds workoutTabs metadata and
+        // keeps every existing key/array untouched, so nothing is lost.
+        // Any workout key missing from tabs is appended (never dropped).
+        let workoutTabs = null;
+        try { workoutTabs = JSON.parse(localStorage.getItem('workoutTabs')); } catch(e) { workoutTabs = null; }
+        function normalizeWorkouts(){
+            if(!workouts || typeof workouts !== 'object' || Array.isArray(workouts)) workouts = {};
+            if(!Array.isArray(workoutTabs)) workoutTabs = [];
+            workoutTabs = workoutTabs.filter(t => t && t.id !== undefined && t.id !== null && String(t.id) !== '')
+                .map(t => ({ id:String(t.id), name:String(t.name || t.id) }));
+            const seen = new Set();
+            workoutTabs = workoutTabs.filter(t => seen.has(t.id) ? false : (seen.add(t.id), true));
+            Object.keys(workouts).forEach(id => {
+                if(!Array.isArray(workouts[id])) workouts[id] = [];
+                if(!seen.has(id)){
+                    workoutTabs.push({ id, name: (id === 'A' || id === 'B') ? 'Workout ' + id : id });
+                    seen.add(id);
+                }
+            });
+            if(!workoutTabs.length){
+                workouts = { 'A': [], 'B': [] };
+                workoutTabs = [{id:'A',name:'Workout A'},{id:'B',name:'Workout B'}];
+            }
+            workoutTabs.forEach(t => { if(!Array.isArray(workouts[t.id])) workouts[t.id] = []; });
+            return workoutTabs;
+        }
+        normalizeWorkouts();
+        let currentWorkout = localStorage.getItem('currentWorkoutId') || workoutTabs[0].id;
+        if(!workouts[currentWorkout]) currentWorkout = workoutTabs[0].id;
         let expandedCardId = null;
         let pressTimer;
         let isNotesOpen = false;
@@ -327,12 +359,84 @@
             localStorage.setItem('gymNotes', document.getElementById('notes-area').value); markDirty();
         }
 
-        function switchWorkout(type, el) {
+        function renderTabs(){
+            normalizeWorkouts();
+            if(!workouts[currentWorkout]) currentWorkout = workoutTabs[0].id;
+            const bar = document.getElementById('workout-tabs');
+            if(!bar) return;
+            bar.innerHTML = workoutTabs.map(t => `<button type="button" role="tab" aria-selected="${t.id===currentWorkout}" class="tab ${t.id===currentWorkout?'active':''}" data-workout-id="${esc(t.id)}" title="Long-press to rename or delete">${esc(t.name)}</button>`).join('')
+                + `<button type="button" class="tab-add" id="tab-add-btn" title="Add workout" aria-label="Add workout"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>`;
+            bar.querySelectorAll('.tab').forEach(btn => {
+                const id = btn.dataset.workoutId;
+                let timer = null, longPressed = false;
+                const start = () => { longPressed = false; timer = window.setTimeout(() => { longPressed = true; openTabMenu(id); }, 600); };
+                const cancel = () => { if(timer) clearTimeout(timer); timer = null; };
+                btn.addEventListener('pointerdown', start);
+                btn.addEventListener('pointerup', cancel);
+                btn.addEventListener('pointerleave', cancel);
+                btn.addEventListener('pointercancel', cancel);
+                btn.addEventListener('contextmenu', e => { e.preventDefault(); cancel(); longPressed = true; openTabMenu(id); });
+                btn.addEventListener('click', () => { if(longPressed){ longPressed = false; return; } switchWorkout(id); });
+            });
+            const addBtn = document.getElementById('tab-add-btn');
+            if(addBtn) addBtn.onclick = addWorkoutTab;
+            const active = bar.querySelector('.tab.active');
+            if(active && bar.scrollWidth > bar.clientWidth) active.scrollIntoView({block:'nearest', inline:'nearest'});
+        }
+        function switchWorkout(type) {
+            if(!workouts[type]) return;
             currentWorkout = type;
+            localStorage.setItem('currentWorkoutId', currentWorkout);
             expandedCardId = null;
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            el.classList.add('active');
             render(true);
+        }
+        function nextWorkoutName(){
+            const names = new Set(workoutTabs.map(t => t.name.trim().toLowerCase()));
+            for(let i=0;i<26;i++){ const n='Workout '+String.fromCharCode(65+i); if(!names.has(n.toLowerCase())) return n; }
+            let n=workoutTabs.length+1; while(names.has(('Workout '+n).toLowerCase())) n++;
+            return 'Workout '+n;
+        }
+        async function addWorkoutTab(){
+            const name = await askInput('Workout name:', nextWorkoutName());
+            if(!name) return;
+            if(workoutTabs.some(t => t.name.trim().toLowerCase() === name.trim().toLowerCase())){ alert('A workout with this name already exists'); return; }
+            const id = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+            workouts[id] = [];
+            workoutTabs.push({id, name:name.trim()});
+            currentWorkout = id;
+            localStorage.setItem('currentWorkoutId', currentWorkout);
+            expandedCardId = null;
+            saveState();
+        }
+        function openTabMenu(id){
+            const tab = workoutTabs.find(t => t.id === id);
+            if(!tab) return;
+            const modal = document.getElementById('var-modal');
+            document.getElementById('modal-rename-btn').textContent = 'Rename Workout';
+            document.getElementById('modal-delete-btn').textContent = 'Delete Workout';
+            modal.style.display = 'flex'; popIn(modal.querySelector('.modal-content'));
+            document.getElementById('modal-rename-btn').onclick = async () => {
+                closeModal();
+                const newName = await askInput('Rename workout:', tab.name);
+                if(!newName || newName.trim() === tab.name) return;
+                if(workoutTabs.some(t => t.id !== id && t.name.trim().toLowerCase() === newName.trim().toLowerCase())){ alert('A workout with this name already exists'); return; }
+                tab.name = newName.trim();
+                saveState();
+            };
+            document.getElementById('modal-delete-btn').onclick = async () => {
+                closeModal();
+                if(workoutTabs.length <= 1){ alert('You cannot delete the last workout'); return; }
+                const count = (workouts[id] || []).length;
+                if(count && !(await askConfirm(`Delete "${tab.name}" and its ${count} exercise${count===1?'':'s'}?`))) return;
+                delete workouts[id];
+                workoutTabs = workoutTabs.filter(t => t.id !== id);
+                if(currentWorkout === id){
+                    currentWorkout = workoutTabs[0].id;
+                    localStorage.setItem('currentWorkoutId', currentWorkout);
+                }
+                expandedCardId = null;
+                saveState();
+            };
         }
 
         function toggleCard(id) {
@@ -360,6 +464,8 @@
 
         function openVarModal(exIdx, vName) {
             const modal = document.getElementById('var-modal');
+            document.getElementById('modal-rename-btn').textContent = 'Rename Variation';
+            document.getElementById('modal-delete-btn').textContent = 'Delete Variation';
             modal.style.display = 'flex'; popIn(modal.querySelector('.modal-content'));
             document.getElementById('modal-rename-btn').onclick = async () => {
                 const newName = await askInput("Rename:", vName);
@@ -479,6 +585,7 @@
         }
 
         function render(animate) {
+            renderTabs();
             const container = document.getElementById('app-content');
             container.classList.toggle('animate-in', !!animate);
             container.innerHTML = '';
@@ -505,7 +612,7 @@
                         <div class="card-main">
                             <div class="title">${esc(ex.name)}</div>
                             <div class="variation-sub">${esc(curVar)}</div>
-                            <div class="warmup-label">${last?.warmup && last.warmup!=='-' ? `Warm-up <b>${esc(last.warmup)} kg</b>` : 'Warm-up --'}</div>
+                            <div class="warmup-label">${last?.warmup && last.warmup!=='-' ? `Warm-up <b>${esc(last.warmup)} kg</b>` : 'Warm-up --'}${last?.setsReps ? ` · <b>${esc(last.setsReps)}</b>` : ''}</div>
                         </div>
                         <div class="health-right">
                             <div class="weight-value">${esc(last?.weight || '--')}<span class="weight-unit">kg</span></div>
@@ -528,8 +635,9 @@
                         <div class="input-grid">
                             <div class="input-wrapper"><label>Working weight</label><div class="stepper"><button type="button" aria-label="Decrease working weight" onclick="stepWeight('w-${index}',-0.5,'${escJs(last?.weight||'')}')">−</button><input type="text" id="w-${index}" inputmode="decimal" placeholder="${esc(last?.weight && last.weight!=='-' ? last.weight : '0')}"><button type="button" aria-label="Increase working weight" onclick="stepWeight('w-${index}',0.5,'${escJs(last?.weight||'')}')">+</button></div></div>
                             <div class="input-wrapper"><label>Warm-up</label><div class="stepper"><button type="button" aria-label="Decrease warm-up" onclick="stepWeight('rm-${index}',-0.5,'${escJs(last?.warmup||'')}')">−</button><input type="text" id="rm-${index}" inputmode="decimal" placeholder="${esc(last?.warmup && last.warmup!=='-' ? last.warmup : '0')}"><button type="button" aria-label="Increase warm-up" onclick="stepWeight('rm-${index}',0.5,'${escJs(last?.warmup||'')}')">+</button></div></div>
+                            <div class="input-wrapper sets-wrapper"><label>Sets × Reps (optional)</label><input class="sets-input" type="text" id="sr-${index}" inputmode="text" autocomplete="off" placeholder="${esc(last?.setsReps || '3×10')}" aria-label="Sets and reps, for example 3 by 10"></div>
                         </div>
-                        <button class="btn-save" onclick="saveExercise('${escJs(ex.name)}', '${escJs(curVar)}', 'w-${index}', 'rm-${index}')">Save</button>
+                        <button class="btn-save" onclick="saveExercise('${escJs(ex.name)}', '${escJs(curVar)}', 'w-${index}', 'rm-${index}', 'sr-${index}')">Save</button>
 
 
                         <div class="manage-section">
@@ -558,14 +666,27 @@
                 if(cards.length) Motion.animate(cards, { opacity:[0,1], y:[6,0] }, { delay: Motion.stagger ? Motion.stagger(.025) : 0, duration:.25, ease:EASE_DECEL });
             }
         }
-        function saveExercise(name, curVar, wId, rmId) {
+        function normalizeSetsReps(raw){
+            const v = String(raw || '').trim().replace(/\s+/g,'');
+            if(!v) return '';
+            const m = v.match(/^(\d{1,2})[x×*](\d{1,3}(?:-\d{1,3})?|amrap)$/i);
+            if(!m) return null;
+            return m[1] + '×' + m[2].toUpperCase();
+        }
+        function saveExercise(name, curVar, wId, rmId, srId) {
             const w = document.getElementById(wId).value.trim().replace(',','.');
             const rm = document.getElementById(rmId).value.trim().replace(',','.');
-            if (!w && !rm) { const c=document.querySelector('.card.expanded'); expandedCardId = null; if(c) animateBody(c, false, () => render()); else render(); return; }
+            const srRaw = srId ? document.getElementById(srId).value : '';
+            const sr = normalizeSetsReps(srRaw);
+            if (sr === null) { alert('Sets × Reps: use a format like 3×10'); return; }
+            if (!w && !rm && !sr) { const c=document.querySelector('.card.expanded'); expandedCardId = null; if(c) animateBody(c, false, () => render()); else render(); return; }
             if ((w && isNaN(parseFloat(w))) || (rm && isNaN(parseFloat(rm)))) { alert('Weight must be a number'); return; }
             const h = JSON.parse(localStorage.getItem('gymHistory2')) || [];
             const last = h.find(e => e.exercise === name && e.variation === curVar);
-            h.unshift({ exercise: name, variation: curVar, weight: w || last?.weight || '-', warmup: rm || last?.warmup || '-', date: new Date().toLocaleDateString() });
+            const entry = { exercise: name, variation: curVar, weight: w || last?.weight || '-', warmup: rm || last?.warmup || '-', date: new Date().toLocaleDateString() };
+            const setsReps = sr || last?.setsReps || '';
+            if(setsReps) entry.setsReps = setsReps;
+            h.unshift(entry);
             localStorage.setItem('gymHistory2', JSON.stringify(h)); markDirty();
             const c=document.querySelector('.card.expanded'); expandedCardId = null;
             if(c) animateBody(c, false, () => render()); else render();
@@ -589,10 +710,12 @@
             saveState(); } }
         async function deleteEx(i, e) { e.stopPropagation(); if (await askConfirm("Delete?")) { workouts[currentWorkout].splice(i, 1); saveState(); } }
         function removePhoto(ex, vr, e) { e.stopPropagation(); exercisePhotos[`${ex}|${vr}`] = NO_PHOTO; localStorage.setItem('exercisePhotos', JSON.stringify(exercisePhotos)); markDirty(); render(); }
-        function saveState() { 
-            localStorage.setItem('customWorkouts', JSON.stringify(workouts)); 
+        function saveState() {
+            normalizeWorkouts();
+            localStorage.setItem('customWorkouts', JSON.stringify(workouts));
+            localStorage.setItem('workoutTabs', JSON.stringify(workoutTabs));
             localStorage.setItem('activeVars', JSON.stringify(activeVars)); markDirty();
-            render(); 
+            render();
         }
         
 
@@ -601,10 +724,13 @@
         const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6a2N4amxsa213ZW53Y2d4bHVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDY1NjIsImV4cCI6MjExMzAyMjU2Mn0.QSr_baZQeYsStWFr2Hu85Kek2B4GqWV-hRRKoLDYNxI';
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
         let sbUser = null, syncTimer = null;
-        const SYNC_KEYS = ['customWorkouts','exercisePhotos','activeVars','gymHistory2','gymNotes'];
+        const SYNC_KEYS = ['customWorkouts','workoutTabs','exercisePhotos','activeVars','gymHistory2','gymNotes'];
         function collectState(){ const d={}; SYNC_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!==null) d[k]=v; }); return d; }
         function applyState(d){ SYNC_KEYS.forEach(k=>{ if(d && d[k]!==undefined && d[k]!==null) localStorage.setItem(k,d[k]); });
             workouts = JSON.parse(localStorage.getItem('customWorkouts')) || workouts;
+            try { workoutTabs = JSON.parse(localStorage.getItem('workoutTabs')); } catch(e) { workoutTabs = null; }
+            normalizeWorkouts();
+            if(!workouts[currentWorkout]) currentWorkout = workoutTabs[0].id;
             exercisePhotos = JSON.parse(localStorage.getItem('exercisePhotos')) || {};
             activeVars = JSON.parse(localStorage.getItem('activeVars')) || {};
             document.getElementById('notes-area').value = localStorage.getItem('gymNotes') || '';
@@ -662,7 +788,7 @@
                 return () => Motion.animate(el, { scale:1 }, { type:'spring', visualDuration:.2, bounce:.2 });
             });
             // Small controls stay quieter at .98.
-            Motion.press('.var-chip, .tab, .btn-control, .stepper button, .photo-menu-btn, .photo-menu button', (el) => {
+            Motion.press('.var-chip, .tab, .tab-add, .btn-control, .stepper button, .photo-menu-btn, .photo-menu button', (el) => {
                 Motion.animate(el, { scale:.98 }, { type:'spring', visualDuration:.12, bounce:0 });
                 return () => Motion.animate(el, { scale:1 }, { type:'spring', visualDuration:.18, bounce:0 });
             });
