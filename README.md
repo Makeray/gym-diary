@@ -19,9 +19,14 @@ what weight am I lifting today?
 [How it works](#how-it-works) ·
 [Privacy](#privacy-and-your-data)
 
-| **1 glance** | **0.5 kg** | **0 accounts** | **100% offline** |
-| --- | --- | --- | --- |
-| last weight, in the list | stepper precision | required to start | after the first load |
+<table align="center">
+  <tr>
+    <td align="center"><strong>1 glance</strong><br><sub>last weight, in the list</sub></td>
+    <td align="center"><strong>0.5 kg</strong><br><sub>stepper precision</sub></td>
+    <td align="center"><strong>0 accounts</strong><br><sub>required to start</sub></td>
+    <td align="center"><strong>100% offline</strong><br><sub>after the first load</sub></td>
+  </tr>
+</table>
 
 </div>
 
@@ -35,14 +40,14 @@ the rest out. Open, glance, lift, put the phone away.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="https://dmitryusenko.com/assets/gym-list-current.webp" alt="Gym Diary workout list with exercise photos and weights">
+      <img src="assets/gym-list.svg" alt="Gym Diary workout list with exercise photos and weights">
       <br><br>
       <strong>The list is the answer.</strong> Every exercise shows its photo,
       variation, warm-up and working weight without opening anything.
       Scanning a column of weights takes a second.
     </td>
     <td width="50%" valign="top">
-      <img src="https://dmitryusenko.com/assets/gym-card-current.webp" alt="Expanded Gym Diary exercise card with variation chips and weight steppers">
+      <img src="assets/gym-card.svg" alt="Expanded Gym Diary exercise card with variation chips and weight steppers">
       <br><br>
       <strong>Editing is two numbers.</strong> Tap a card, switch variation if
       the rack is busy, nudge the weights, save. The card collapses and the
@@ -51,36 +56,16 @@ the rest out. Open, glance, lift, put the phone away.
   </tr>
 </table>
 
-### Workouts that fit your split
-
-Start with Workout A and B, or build your own: tap **+** to add a training
-day, long-press a tab to rename or delete it. Full-body, push/pull/legs,
-upper/lower — the tabs follow your routine, not the other way round.
-
-### Variations, not a library
-
-Rack taken? Switch the chip — Barbell, Goblet, Machine — and the weight you
-see is the weight for that variation. No catalogue of thousands of exercises,
-no rebuilding your workout because one station is busy.
-
-### Sets and reps, only if you want them
-
-Working and warm-up weights are always there. Sets × reps live behind a
-quiet collapsible row in the card: open it, set `3×10`, forget it. If you
-never touch it, it never asks.
-
-### Photos of your actual machines
-
-Machine numbering differs between gyms, and a generic illustration does not
-help you find the right one. Every exercise can carry a photo of the real
-equipment — tap the thumbnail to see it full-screen, replace or remove it
-from the card menu.
-
-### Notes and history, kept quiet
-
-Add a note when something matters — seat height, a sore elbow, a grip that
-worked. Past entries are stored with each save, but history never competes
-with today's weight for space on the card.
+- **Workouts that fit your split** — start with A and B, tap **+** to add a
+  training day, long-press a tab to rename or delete it.
+- **Variations, not a library** — rack taken? Switch the chip (Barbell,
+  Goblet, Machine) and see the weight for that variation.
+- **Sets and reps, only if you want them** — `3×10` lives behind a quiet
+  collapsible row in the card; never touch it and it never asks.
+- **Photos of your actual machines** — tap the thumbnail for full-screen,
+  replace or remove it from the card menu.
+- **Notes and history, kept quiet** — seat height, a sore elbow, a grip that
+  worked; history never competes with today's weight.
 
 ## How it works
 
@@ -133,7 +118,8 @@ gym-diary/
 ├── manifest.json   PWA install metadata
 ├── icon.svg        app icon
 ├── motion*.js      animation library, bundled
-└── photos/         default exercise photos
+├── photos/         default exercise photos
+└── assets/         README screenshots
 ```
 
 ## Status
